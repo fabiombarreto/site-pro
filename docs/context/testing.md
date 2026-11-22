@@ -78,7 +78,7 @@ Each gate is its own CI job and exits non-zero on a violation.
 - `pnpm lighthouse` (CI job `lighthouse`, AC-10): Lighthouse CI per `lighthouserc.json`, median of 3 runs on `/` and `/projects/relay/`, every category >= 0.95, CLS <= 0.01 and LCP <= 2.5 s. It needs `pnpm build` and Chrome; locally set `CHROME_PATH=$(node -p "require('@playwright/test').chromium.executablePath()")`. Local Windows recipe: docs/development.md.
 - `pnpm check:frozen` (CI job `check`, Stage 4 AC-14): the nine frozen `src/runtime/` files (scheduler, clock, triggers, focus-rule, resize, keys, controls-timing, main, api) against `b4271cb`; a recorded bug-fix exception needs its docs/decisions.md entry.
 
-The owner rhythm review is tracked in docs/stage-4-rhythm-review.md and is not an automated gate.
+The owner rhythm review is tracked in docs/stage-4-rhythm-review.md and is not an automated gate. The owner approved it on 2026-11-22.
 
 ## Behavior rule coverage (Stage 3)
 

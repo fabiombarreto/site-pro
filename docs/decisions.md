@@ -276,6 +276,15 @@ The full decision table, with options and status, is docs/07-roadmap-and-decisio
 
 ---
 
+## [2026-11-22] Stage 4 approved: section builds, image-resolve and the rhythm
+
+**Context:** Stage 4 exit criteria (docs/07-roadmap-and-decisions.md): every section with the effects from docs/04-animations.md, within its budget. Merged in PR #3, with the rhythm left to the owner in docs/stage-4-rhythm-review.md.
+**Decision:** The five final section builds, `image-resolve`, the image pipeline and the project pages are approved. The rhythm is approved as is: the 300 ms cards, the first card overlapping the Projects heading, the 100 ms dock log, the stack group pops, `PHOTO_START_OPACITY` 0.12 and the ASCII color all keep their values. The photo start opacity and the ASCII color are checked again when the real photo replaces the placeholder. Adding a fifth project re-tunes Projects first, which has 30 ms of slack. Stage 5 · Extras is next.
+**Reason:** Approved by the owner on 2026-11-22 after a review on the production build of `main`, because no Workers Builds preview was found on PR #3. Every section reaches its created line within budget: the hero at 2.64 s with its window gone at about 3.2 s, and the others at 2.38 to 2.46 s against 2.5 s. LCP is 1659 ms in Lighthouse CI against 2500 ms, and the LCP element is the ASCII overlay, not the photo. The numbers are in docs/stage-4-rhythm-review.md.
+**Areas affected:** build, visual-design, content
+
+---
+
 <!-- Template for future entries:
 
 ## [YYYY-MM-DD] Title of the decision
