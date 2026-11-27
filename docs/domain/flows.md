@@ -46,7 +46,7 @@ Every visit plays the full build again, reloads included (D6), unless the visito
 
 ## 9. Lost visitor (404)
 
-The dock types `open("/typed-path");` and a small `error.log` window shows `Error: ENOENT…`, `Did you mean /projects?` and a `Go home` button. Here the window is the final state.
+A line types `open("/typed-path");` and a small `error.log` window opens with `Page not found.`, `Error: ENOENT: no such file or directory, open '/typed-path'`, a suggestion and a `Go home` button. The suggestion is the closest project page (`/projects/rely` → `Did you mean /projects/relay?`), otherwise `/#projects`. Without JavaScript the window is already there, without the path. Here the window is the final state (Stage 5 PRD).
 
 ## 10. Owner updates content
 

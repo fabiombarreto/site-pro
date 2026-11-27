@@ -26,7 +26,7 @@ Static site generation with progressive enhancement:
 1. Astro renders the **final page** to complete HTML at build time (SEO, no-JS and accessibility come for free).
 2. An inline `<head>` script picks the mode before the first paint: no JS, reduced motion or `∞` speed render the page as is; otherwise sections are marked pending (invisible, space reserved).
 3. The **runtime** (a small deferred module, outside React) "rewinds" the page and builds it section by section as the visitor scrolls: a program of section builds, a scheduler, an effects registry, overlays (boot terminal, dock, build windows), triggers, controls, persistence and a clock (real or deterministic in tests).
-4. React islands (Command Palette, theme toggle) hydrate later, off the critical path, and read the runtime's state from nanostores. The mobile menu is a static `popover` that works without JavaScript.
+4. Small deferred scripts wire the statically rendered Command Palette (a native `<dialog>`), the shortcuts, the theme toggle and scroll-spy, off the critical path; no React island hydrates in v1 (Stage 5 PRD), and interactive parts read the runtime's state from nanostores or call its controls. The mobile menu is a static `popover` that works without JavaScript.
 
 Two visual registers never mix: **the page** (modern, readable) and **the build layer** (dock, windows, selection boxes, skeletons; overlay only, `aria-hidden`, exists only while building).
 
