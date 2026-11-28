@@ -5,6 +5,7 @@ import '../styles/base.css';
 import { SPEED_STORAGE_KEY, WATCHDOG_MS } from '../scripts/build-mode';
 import { THEME_STORAGE_KEY } from '../scripts/theme';
 import { strings } from '../strings';
+import Dialogs from './Dialogs.astro';
 
 interface Props {
   title: string;
@@ -31,6 +32,14 @@ const { title, description, build = false } = Astro.props;
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.style.colorScheme =
           theme === 'daylight' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-has-js', '');
+        // Keep in sync with isApplePlatform in src/scripts/platform.ts.
+        const platform =
+          (navigator.userAgentData && navigator.userAgentData.platform) ||
+          navigator.platform ||
+          '';
+        if (/mac|iphone|ipad|ipod/i.test(platform))
+          document.documentElement.setAttribute('data-platform', 'apple');
       })();
     </script>
     {build && <script
@@ -66,6 +75,7 @@ const { title, description, build = false } = Astro.props;
         }
       })();
     </script>}
+    <slot name="head" />
     <link
       rel="preload"
       href="/fonts/geist-latin-wght-normal.woff2"
@@ -88,9 +98,12 @@ const { title, description, build = false } = Astro.props;
       {strings.skipLink}
     </a>
     <slot />
+    <Dialogs home={build} />
     <script>
       import '../scripts/theme-toggle';
       import '../scripts/nav';
+      import '../scripts/palette';
+      import '../scripts/shortcuts';
     </script>
   </body>
 </html>

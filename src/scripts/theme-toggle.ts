@@ -1,5 +1,6 @@
 import {
   THEME_STORAGE_KEY,
+  type Theme,
   colorSchemeFor,
   otherTheme,
   parseTheme,
@@ -17,17 +18,20 @@ function syncLabels(): void {
   });
 }
 
+export function setTheme(next: Theme): void {
+  root.dataset.theme = next;
+  root.style.colorScheme = colorSchemeFor(next);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Storage may be blocked; the in-page theme still changes.
+  }
+  syncLabels();
+}
+
 toggles.forEach((toggle) => {
   toggle.addEventListener('click', () => {
-    const next = otherTheme(parseTheme(root.dataset.theme));
-    root.dataset.theme = next;
-    root.style.colorScheme = colorSchemeFor(next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Storage may be blocked; the in-page theme still changes.
-    }
-    syncLabels();
+    setTheme(otherTheme(parseTheme(root.dataset.theme)));
   });
 });
 

@@ -83,14 +83,30 @@ test.describe('compiled build scripts in the served HTML', () => {
 });
 
 test.describe('pages without a build', () => {
-  for (const path of ['/projects/relay/', '/no-such-page']) {
-    test(`${path} carries no build script and no runtime hook`, async ({
-      request,
-    }) => {
-      const response = await request.get(path);
-      const html = await response.text();
-      expect(html).not.toContain('sp-speed');
-      expect(html).not.toMatch(/\sdata-build=/);
-    });
-  }
+  test('/projects/relay/ carries no build script and no runtime hook', async ({
+    request,
+  }) => {
+    const response = await request.get('/projects/relay/');
+    const html = await response.text();
+    expect(html).not.toContain('sp-speed');
+    expect(html).not.toMatch(/\sdata-build=/);
+  });
+
+  // PRPs/prds/stage-5-extras.prd.md AC-11: the 404 reads sp-speed (its head flag decides whether the typed line
+  // runs) but carries no build script, no runtime hook, no runtime import and no storage write.
+  test('/no-such-page carries no build script, no runtime hook, no runtime import and no storage write', async ({
+    request,
+  }) => {
+    const response = await request.get('/no-such-page');
+    expect(response.status()).toBe(404);
+    const html = await response.text();
+    expect(html).not.toMatch(/\sdata-build=/);
+    expect(html).not.toContain('data-build');
+    // The runtime entry is the home page's own script bundle.
+    expect(html).not.toMatch(/index\.astro_astro_type_script/);
+    expect(html).not.toMatch(/runtime\//);
+    expect(html).not.toMatch(/setItem|removeItem|sessionStorage/);
+    // Reading the saved speed is allowed.
+    expect(html).toContain('sp-speed');
+  });
 });

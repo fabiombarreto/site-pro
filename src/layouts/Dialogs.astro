@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import { CommandPalette } from '../components/page/CommandPalette';
+import { ShortcutsDialog } from '../components/page/ShortcutsDialog';
+import { buildCommands } from '../sections/palette-commands';
+import { loadSiteChrome } from '../sections/site-chrome';
+
+interface Props {
+  home: boolean;
+}
+
+const { home } = Astro.props;
+const { links } = await loadSiteChrome();
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const commands = buildCommands({
+  home,
+  projects: projects.map((p) => ({ slug: p.id, title: p.data.title })),
+  links,
+});
+---
+
+<CommandPalette commands={commands} />
+<ShortcutsDialog />

@@ -32,4 +32,4 @@ Interactive dock prompt (`help`, `ls`, `open`, `theme`, `replay`, `contact`, eas
 - ~~How the 404 suggestion is computed (always `/projects`, or the closest known path) [INFERRED - VALIDATE].~~ Answered by the Stage 5 PRD (2026-11-26): the closest known route (N15); there is no `/projects` page.
 - ~~Whether the view transition falls back to a plain navigation where the View Transitions API is missing [INFERRED - VALIDATE].~~ Answered by the Stage 5 PRD (2026-11-26): yes, a plain navigation (N8).
 - ~~What `?` shows exactly (a dialog or a palette view) [INFERRED - VALIDATE].~~ Answered by the Stage 5 PRD (2026-11-26): its own dialog (N16).
-- Whether `location.pathname` keeps the requested path under Cloudflare's `404-page` handling; checked with `wrangler dev` and on the preview in Stage 5 Phase 4.
+- Whether `location.pathname` keeps the requested path under Cloudflare's `404-page` handling; checked with `wrangler dev` and on the preview in Stage 5 Phase 4. Still open after Phase 4: the local `wrangler` check did not run (wrangler is not installed), so it stays with the owner's preview check.

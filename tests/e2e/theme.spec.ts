@@ -132,6 +132,11 @@ test.describe('focus and motion', () => {
     await expect(
       page.getByRole('link', { name: 'Contact', exact: true }),
     ).toBeFocused();
+    // Stage 5 (AC-5): the nav Ctrl K button is the first control of the actions group, right after Contact.
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('button', { name: 'Command palette (Ctrl K)' }),
+    ).toBeFocused();
     await page.keyboard.press('Tab');
     const toggle = page.getByRole('button', {
       name: 'Switch to the Daylight theme',

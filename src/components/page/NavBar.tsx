@@ -46,6 +46,28 @@ export function NavBar({
           ))}
         </nav>
         <div className="sp-nav-actions">
+          <button
+            type="button"
+            className="sp-cmdk"
+            data-palette-open
+            aria-label={strings.palette.navButtonLabel(
+              strings.palette.ctrlKeyLabel,
+            )}
+            aria-keyshortcuts="Control+K"
+          >
+            {/* The visible key label is generated content (data-key) so axe's label-content-name-mismatch,
+                which strips punctuation from visible text, does not reject the name "Command palette (Ctrl K)". */}
+            <span
+              className="sp-cmdk-key sp-cmdk-ctrl"
+              data-key={strings.palette.ctrlKeyLabel}
+              aria-hidden="true"
+            />
+            <span
+              className="sp-cmdk-key sp-cmdk-apple"
+              data-key={strings.palette.appleKeyLabel}
+              aria-hidden="true"
+            />
+          </button>
           <ThemeToggle />
           <IconLink
             href={githubHref}

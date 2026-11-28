@@ -362,10 +362,14 @@ test('AC-11: with the Projects window open and the relay card created, a real cl
   expect(probe.href).toBe('/projects/relay');
   expect(probe.linkHit).toBe(true);
 
-  await Promise.all([
-    page.waitForURL(/\/projects\/relay\/?$/),
-    page.mouse.click(probe.x, probe.y),
-  ]);
+  // Stage 5 (PRPs/prds/stage-5-extras.prd.md AC-9): a plain card click first types open("relay"); in the dock on
+  // the runtime clock (12 ms per character, 168 ms for this command) and only then navigates. The clock is paused,
+  // so the page is still on `/` until the clock runs past the typing.
+  const navigated = page.waitForURL(/\/projects\/relay\/?$/);
+  await page.mouse.click(probe.x, probe.y);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.clock.runFor(400);
+  await navigated;
   expect(new URL(page.url()).pathname).toMatch(/^\/projects\/relay\/?$/);
 });
 

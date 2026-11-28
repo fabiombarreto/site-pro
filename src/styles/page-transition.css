@@ -1,0 +1,17 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--page-transition-ms);
+  }
+
+  .sp-project-cover {
+    view-transition-name: project-cover;
+  }
+
+  .sp-project-title {
+    view-transition-name: project-title;
+  }
+}

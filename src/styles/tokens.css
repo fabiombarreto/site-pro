@@ -105,6 +105,7 @@
   --measure: 68ch;
   --nav-height: 64px;
   --dock-height: 44px;
+  --page-transition-ms: 300ms;
   --dock-width: 560px;
   --window-bar: 36px;
   --grain-opacity: 0.05;

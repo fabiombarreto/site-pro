@@ -10,6 +10,7 @@ import { Prose } from '../../components/page/Prose';
 import { COVER_SIZES, COVER_WIDTHS, imageSource } from '../../images/pipeline';
 import { loadSiteChrome, pageTitle } from '../../sections/site-chrome';
 import '../../styles/subpages.css';
+import '../../styles/page-transition.css';
 
 export async function getStaticPaths() {
   return (await getCollection('projects')).map((entry) => ({

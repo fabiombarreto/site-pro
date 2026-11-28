@@ -13,6 +13,10 @@ export const WINDOW_CLOSE_MS = 300;
 export const SPINNER_FRAME_MS = 80;
 export const DOCK_LOG_HOLD_MS = 100;
 export const WINDOW_OPEN_MS = 280;
+export const COFFEE_ODDS = 0.05;
+export const TOAST_MS = 2500;
+export const TOAST_IN_MS = 150;
+export const TOAST_OUT_MS = 250;
 
 type WindowTimes = Pick<Timeline, 'windowEnd' | 'buildStart' | 'createdAt'>;
 
@@ -40,9 +44,24 @@ export function dockLogEnd(windowEnd: number, enterAt: number): number {
   return Math.max(windowEnd, enterAt + DOCK_LOG_HOLD_MS);
 }
 
-export function bootLogCount(t: number, enterAt: number): number {
+export function bootLogCount(t: number, enterAt: number, extra = 0): number {
   if (t < enterAt) return 0;
-  return Math.min(2, 1 + Math.floor((t - enterAt) / BOOT_LOG_GAP_MS));
+  return Math.min(
+    2 + extra,
+    1 + extra + Math.floor((t - enterAt) / BOOT_LOG_GAP_MS),
+  );
+}
+
+export function coffeeSelected(roll: number): boolean {
+  return roll >= 0 && roll < COFFEE_ODDS;
+}
+
+export function toastOpacity(elapsed: number): number {
+  if (elapsed >= TOAST_MS) return 0;
+  return Math.min(
+    progressBetween(elapsed, 0, TOAST_IN_MS),
+    1 - progressBetween(elapsed, TOAST_MS - TOAST_OUT_MS, TOAST_MS),
+  );
 }
 
 export function stepIndexAt(t: number, steps: { start: number }[]): number {
@@ -63,6 +82,32 @@ export function windowCommandChars(
   );
   return Math.floor(
     step.call.length * progressBetween(t, step.start, step.start + duration),
+  );
+}
+
+export function openCallDuration(length: number): number {
+  return Math.min(length * WINDOW_CHAR_MS, WINDOW_CHAR_CAP_MS);
+}
+
+export function openCallChars(elapsed: number, length: number): number {
+  return Math.floor(
+    length * progressBetween(elapsed, 0, openCallDuration(length)),
+  );
+}
+
+export function isPlainPrimaryClick(event: {
+  button: number;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}): boolean {
+  return (
+    event.button === 0 &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey &&
+    !event.altKey
   );
 }
 

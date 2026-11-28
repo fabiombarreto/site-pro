@@ -4,7 +4,12 @@
 // 810 ms, the window opens between windowEnd and buildStart, and so on.
 import { describe, expect, it } from 'vitest';
 import {
+  COFFEE_ODDS,
+  TOAST_IN_MS,
+  TOAST_MS,
+  TOAST_OUT_MS,
   bootLogCount,
+  coffeeSelected,
   commandChars,
   commandEnterAt,
   dockLogEnd,
@@ -15,6 +20,7 @@ import {
   progressBetween,
   spinnerFrame,
   stepIndexAt,
+  toastOpacity,
   windowCloseProgress,
   windowCommandChars,
   windowOpenProgress,
@@ -49,6 +55,75 @@ describe('boot logs', () => {
 
   it('never shows more than two logs', () => {
     expect(bootLogCount(60000, 810)).toBe(2);
+  });
+});
+
+// PRPs/prds/stage-5-extras.prd.md AC-14 Coffee: selected for a roll in [0, 0.05), never otherwise, with the boot
+// timing unchanged (phase 5 plan: AC-A3, AC-A4)
+describe('coffee selection', () => {
+  it('selects the line for every roll from 0 up to but not including 0.05', () => {
+    expect(coffeeSelected(0)).toBe(true);
+    expect(coffeeSelected(0.01)).toBe(true);
+    expect(coffeeSelected(0.0499)).toBe(true);
+  });
+
+  it('never selects it at 0.05 or above, below 0 or for a non-number', () => {
+    expect(coffeeSelected(0.05)).toBe(false);
+    expect(coffeeSelected(0.5)).toBe(false);
+    expect(coffeeSelected(0.9999)).toBe(false);
+    expect(coffeeSelected(-0.1)).toBe(false);
+    expect(coffeeSelected(Number.NaN)).toBe(false);
+  });
+
+  it('is one chance in twenty', () => {
+    expect(COFFEE_ODDS).toBe(0.05);
+  });
+});
+
+describe('boot logs with an extra line', () => {
+  it('keeps every result of the two-line boot when no extra line is asked for', () => {
+    for (const t of [0, 809, 810, 909, 910, 60000]) {
+      expect(bootLogCount(t, 810, 0)).toBe(bootLogCount(t, 810));
+    }
+  });
+
+  it('shows two lines together at the enter and the third 100 ms later', () => {
+    expect(bootLogCount(809, 810, 1)).toBe(0);
+    expect(bootLogCount(810, 810, 1)).toBe(2);
+    expect(bootLogCount(909, 810, 1)).toBe(2);
+    expect(bootLogCount(910, 810, 1)).toBe(3);
+  });
+
+  it('never shows more than three lines with one extra line', () => {
+    expect(bootLogCount(60000, 810, 1)).toBe(3);
+  });
+});
+
+// PRPs/prds/stage-5-extras.prd.md AC-13 the Toast lives about 2.5 s on the runtime clock (phase 5 plan: AC-A1)
+describe('toast opacity', () => {
+  it('lasts 2.5 s', () => {
+    expect(TOAST_MS).toBe(2500);
+  });
+
+  it('starts invisible and fades in to full opacity', () => {
+    expect(toastOpacity(0)).toBe(0);
+    const mid = toastOpacity(TOAST_IN_MS / 2);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+    expect(toastOpacity(TOAST_IN_MS)).toBe(1);
+  });
+
+  it('holds at full opacity between the fade-in and the fade-out', () => {
+    expect(toastOpacity(1000)).toBe(1);
+    expect(toastOpacity(TOAST_MS - TOAST_OUT_MS)).toBe(1);
+  });
+
+  it('fades out over the last stretch and is gone at and after 2.5 s', () => {
+    const mid = toastOpacity(TOAST_MS - TOAST_OUT_MS / 2);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+    expect(toastOpacity(TOAST_MS)).toBe(0);
+    expect(toastOpacity(TOAST_MS + 500)).toBe(0);
   });
 });
 
