@@ -317,6 +317,15 @@ The full decision table, with options and status, is docs/07-roadmap-and-decisio
 
 ---
 
+## [2026-12-01] Stage 5 approved: the Command Palette, scroll-spy, transitions, the ENOENT 404 and the easter eggs
+
+**Context:** Stage 5 exit criteria (docs/07-roadmap-and-decisions.md): shortcuts and palette fully usable by keyboard. Merged in PR #4, which delivered the five phases of PRPs/prds/stage-5-extras.prd.md.
+**Decision:** The Command Palette and the `?` shortcuts dialog, nav scroll-spy, the card → project page transition, the `ENOENT` 404 window and the two easter eggs (the first-dot close with its `warn` Toast and the 1-in-20 `Coffee level low` boot line) are approved as shipped. Two checks stay open for Stage 6, which brings cross-browser testing and the live site: Back restoring `/` from a real back/forward cache, and whether `location.pathname` keeps the requested path under Cloudflare's `404-page` handling (docs/domain/areas/navigation.md). Stage 6 · Polish and launch is next.
+**Reason:** Approved by the owner on 2026-12-01 after checking the production build of `main` locally, because the repository is not yet connected to Workers Builds and PR #4 had no preview. All nine CI jobs passed on PR #4, Lighthouse included. On the final branch, 649 unit and 480 e2e tests passed, and the gzip budgets held: JavaScript total 19.3 of 90 KB, runtime 14.1 of 18 KB, critical 15.0 of 20 KB and CSS 8.1 of 25 KB. No frozen runtime file changed. The two open checks could not be run locally: the local Chromium never restored a page from the back/forward cache, so only a synthetic `pageshow` test covers the restore code, and Wrangler was not installed, so the Cloudflare 404 path was not checked.
+**Areas affected:** navigation, build, content, visual-design
+
+---
+
 <!-- Template for future entries:
 
 ## [YYYY-MM-DD] Title of the decision
