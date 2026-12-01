@@ -98,7 +98,7 @@ The **dot grid** now belongs to the build layer: it shows inside build windows, 
 |---|---|
 | `fabiombarreto` | Goes to the top of the page |
 | About · Projects · Stack · Contact | Scroll to the section at once; sections before it that have not been built yet are queued and built in turbo, and then the target builds |
-| `⌘K` | Opens the Command Palette (shows `Ctrl K` on Windows and Linux) |
+| `⌘K` | Opens the Command Palette. Reads `⌘K` on Apple platforms and `Ctrl K` elsewhere, chosen before first paint; hidden without JavaScript |
 | `◐` | Switches between the Midnight (dark) and Daylight (light) themes |
 | GitHub | Opens the owner's GitHub profile |
 
@@ -317,7 +317,9 @@ dock     ✓ 3/5 sections   ❯ █                   ← 7. waiting for the nex
 
 Opened from the shortcut, the `⌘K` button in the nav or the collapsed dock. Wireframe in [03](03-design-system.md#command-palette).
 
-Planned commands: `Go to <section>`, `Open project: <name>`, `Run all`, `Replay the build`, `Speed: 1× / 2× / instant`, `Theme: Midnight / Daylight`, `Open GitHub / LinkedIn`. Search is fuzzy.
+Commands: `Go to <section>`, `Open project: <name>`, `Run all`, `Replay the build`, `Speed: 1× / 2× / instant`, `Theme: Midnight / Daylight`, `Open GitHub / LinkedIn`. Search is fuzzy; when nothing matches, the list shows `No commands match "…"`.
+
+The palette is a modal dialog available on every page (Stage 5 PRD). `Run all`, `Replay the build` and `Speed` exist only on the home page. `Go to <section>` does what the nav link does, and on other pages it opens `/#<section>`. `Open project` behaves like a card click. GitHub and LinkedIn open in the same tab. `Esc` closes the palette without skipping the section that is building.
 
 ### Keyboard shortcuts
 
@@ -326,7 +328,7 @@ Planned commands: `Go to <section>`, `Open project: <name>`, `Run all`, `Replay 
 | `Esc` | Skip the current section build |
 | `Shift + Esc` | Run all: build every remaining section |
 | `Ctrl/⌘ + K` | Open the Command Palette |
-| `?` | Show the shortcut list |
+| `?` | Show the shortcut list, in its own dialog (ignored while typing in a text field) |
 
 Section shortcuts such as `Ctrl + 1…5` were dropped: browsers use them to switch tabs.
 
@@ -334,7 +336,7 @@ Shift + Esc on Windows Chrome: Chrome lists `Shift + Esc` as its Task Manager sh
 
 ### Project pages
 
-Decided (**D5**): internal pages. Clicking a card opens `/projects/<slug>`. The dock types a quick `open("relay");` and the card grows into the page header (a view transition). The page itself is a modern article: cover, summary, metadata, the story and links (wireframe in [03](03-design-system.md#project-page)). The back button returns to the grid at the same position. Cards also carry a direct `repo ↗` shortcut.
+Decided (**D5**): internal pages. Clicking a card opens `/projects/<slug>`. The dock types a quick `open("relay");` (at the window pace, ≤ 350 ms) and the card's cover and title grow into the page header (a native cross-document view transition, about 300 ms). Without the API, under reduced motion, at `∞`, on a modifier or middle click and without JavaScript, the link simply opens (Stage 5 PRD). The page itself is a modern article: cover, summary, metadata, the story and links (wireframe in [03](03-design-system.md#project-page)). The back button returns to the grid at the same position, with nothing rebuilt (the back/forward cache). Cards also carry a direct `repo ↗` shortcut.
 
 ### Micro-interactions
 
@@ -342,7 +344,8 @@ Decided (**D5**): internal pages. Clicking a card opens `/projects/<slug>`. The 
 - **Buttons:** the primary button is filled with the accent; secondary buttons are outlined.
 - **Links:** underlined on hover. External links always carry `↗`.
 - **Text selection:** uses an accent-tinted selection color.
-- **Window dots (easter egg):** clicking the first dot of a build window "closes" it. The dock logs `warn  Window closed. Building anyway...` and the section finishes instantly.
+- **Window dots (easter egg):** clicking the first dot of a build window "closes" it. A Toast just above the dock shows `warn  Window closed. Building anyway...` and the section finishes instantly (desktop only; the dot is not a keyboard stop, `Esc` already skips).
+- **Coffee (easter egg):** on 1 page load in 20, the boot also logs `warn  Coffee level low` (never on Replay).
 
 ### Interactive dock (v1.1)
 
@@ -384,6 +387,6 @@ The collapsed `❯_` button opens a real prompt in the dock: `help`, `ls`, `open
 
 ## Other pages
 
-- **404:** the dock types `open("/typed-path");` and a small window opens with `Error: ENOENT: no such file or directory, open '/typed-path'`, a suggestion (`Did you mean /projects?`) and a `Go home` button. On this page, the window is the final state.
+- **404:** a line types `open("/typed-path");` and a small `error.log` window opens with `Page not found.`, `Error: ENOENT: no such file or directory, open '/typed-path'`, a suggestion and a `Go home` button. The suggestion is the closest project page (`Did you mean /projects/relay?` for `/projects/rely`), otherwise `/#projects`. The window is page content, readable without JavaScript, and on this page it is the final state (Stage 5 PRD).
 - **Project detail:** see [Project pages](#project-pages).
 - **How this site was built:** not a separate page in v1. The site-pro project page tells the story (the build runtime, the design system, the stack and credits), and the footer's `Source ↗` links to the repository.

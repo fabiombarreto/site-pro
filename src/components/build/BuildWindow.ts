@@ -22,6 +22,7 @@ export function createBuildWindow(
   file: string,
   section: string,
   onSkip?: () => void,
+  onClose?: () => void,
 ): BuildWindow {
   const el = h('div', 'sp-window', {
     'aria-hidden': 'true',
@@ -34,7 +35,19 @@ export function createBuildWindow(
   const chrome = h('div', 'sp-window-chrome');
   const bar = h('div', 'sp-window-bar');
   const dots = h('div', 'sp-dots');
-  for (let i = 0; i < 3; i++) dots.append(h('span', 'sp-dot'));
+  for (let i = 0; i < 3; i++) {
+    const dot = h(
+      'span',
+      i === 0 && onClose ? 'sp-dot sp-dot-close' : 'sp-dot',
+    );
+    if (i === 0 && onClose) {
+      dot.addEventListener('click', (event) => {
+        event.stopPropagation();
+        onClose();
+      });
+    }
+    dots.append(dot);
+  }
   const name = h('span', 'sp-window-file');
   name.textContent = file;
   bar.append(dots, name);

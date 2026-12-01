@@ -13,6 +13,7 @@ import { profileLinks } from '../sections/profile-links';
 import '../styles/home.css';
 import '../styles/build-pending.css';
 import '../styles/build-layer.css';
+import '../styles/page-transition.css';
 
 const profileEntry = await getEntry('profile', 'profile');
 const stackEntry = await getEntry('stack', 'stack');
@@ -47,5 +48,7 @@ const description = profile.subtitle;
   </div>
   <script>
     import '../runtime/main';
+    import '../scripts/scroll-spy';
+    import '../scripts/card-transition';
   </script>
 </Base>

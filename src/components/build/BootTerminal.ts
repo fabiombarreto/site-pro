@@ -1,12 +1,18 @@
 import { buildStrings } from '../../strings';
 import { createCommandLine } from './CommandLine';
 import { createLogLine } from './LogLine';
+import type { LogLevel } from './LogLine';
 import { h } from './dom';
+
+export interface BootLog {
+  text: string;
+  level: LogLevel;
+}
 
 export interface BootTerminal {
   el: HTMLDivElement;
   setCommand(command: string, chars: number, cursor: boolean): void;
-  setLogs(lines: string[]): void;
+  setLogs(lines: BootLog[]): void;
   setFold(progress: number, to: DOMRect | null): void;
   setVisible(visible: boolean): void;
 }
@@ -34,11 +40,11 @@ export function createBootTerminal(): BootTerminal {
     el,
     setCommand: command.set,
     setLogs(lines) {
-      const key = lines.join('\n');
+      const key = lines.map((l) => `${l.level}:${l.text}`).join('\n');
       if (key === logKey) return;
       logKey = key;
       logs.replaceChildren(
-        ...lines.map((line) => createLogLine('info', line).el),
+        ...lines.map((entry) => createLogLine(entry.level, entry.text).el),
       );
     },
     setFold(progress, to) {

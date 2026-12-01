@@ -209,7 +209,10 @@ React components are rendered to static HTML at build time, and only hydrated wh
 | `StackGroup` / `StackChip` | A group card with technology chips | — |
 | `Footer` | Build summary, Replay, source link, copyright | — |
 | `Toast` | Notification just above the dock, in the log style | info, success, warn (the easter egg only) |
-| `CommandPalette` | Command search (island) | empty, filtering, no results |
+| `CommandPalette` | Command search: a native modal `<dialog>` rendered statically and driven by a small script (Stage 5 PRD), an input with a listbox, glass on `--bg-overlay`, `--radius-lg`, `--shadow-window` | empty, filtering, no results |
+| `ShortcutsDialog` | The `?` shortcut list in a modal dialog, in the palette's surface | open |
+| Nav `⌘K` button | Part of `NavBar`: the `⌘K` / `Ctrl K` key label that opens the palette, hidden without JavaScript | rest, hover, focus |
+| `ErrorWindow` | The 404's `error.log` window in the page register: our neutral window chrome, the `Page not found.` heading, the `--log-error` ENOENT line, the suggestion and `Go home` | opening (with JavaScript and motion), final |
 | `ProjectHeader` / `Prose` | The project page header and its Markdown body | — |
 
 ### Build layer

@@ -74,7 +74,7 @@ Each gate is its own CI job and exits non-zero on a violation.
 
 - `pnpm check:tokens` (CI job `tokens`, AC-9): no color or `box-shadow` literal in `src/` outside `src/styles/tokens.css` and `src/assets/`.
 - `pnpm check:privacy` (CI job `privacy`, AC-8): privacy rules over `dist/`; run `pnpm build` first. It also fails on any raster image in `src/assets` carrying EXIF or XMP metadata (GPS lives in EXIF) and on SVGs with XMP/RDF or `exif:` markup (`--assets <dir>` overrides the folder).
-- `pnpm check:budgets` (CI job `budgets`, AC-10): gzip budgets over `dist/` (JS total 90 KB, JS before first paint 20 KB, runtime 18 KB, CSS 25 KB; the runtime is the JS only the home page loads, followed through its module imports); run `pnpm build` first. Measured in Stage 4 Phase 5: JS total 14.7 KB, runtime 12.8 KB, critical 13.5 KB, CSS 7.5 KB gzip.
+- `pnpm check:budgets` (CI job `budgets`, AC-10): gzip budgets over `dist/` (JS total 90 KB, JS before first paint 20 KB, runtime 18 KB, CSS 25 KB; the runtime is the JS only the home page loads, followed through its module imports); run `pnpm build` first. Measured in Stage 4 Phase 5: JS total 14.7 KB, runtime 12.8 KB, critical 13.5 KB, CSS 7.5 KB gzip. Measured in Stage 5 Phase 1: JS total 16.6 KB, runtime 12.8 KB, critical 13.6 KB, CSS 8.0 KB gzip. Measured in Stage 5 Phase 2: JS total 16.9 KB, runtime 13.1 KB, critical 13.9 KB, CSS 8.0 KB gzip. Measured in Stage 5 Phase 3: JS total 17.6 KB, runtime 13.7 KB, critical 14.6 KB, CSS 8.1 KB gzip. Measured in Stage 5 Phase 4: JS total 18.9 KB, runtime 13.8 KB, critical 14.6 KB, CSS 8.1 KB gzip. Measured in Stage 5 Phase 5: JS total 19.3 KB, runtime 14.1 KB, critical 15.0 KB, CSS 8.1 KB gzip (Lighthouse was not run locally because chrome-launcher failed to spawn; the CI `lighthouse` job is authoritative).
 - `pnpm lighthouse` (CI job `lighthouse`, AC-10): Lighthouse CI per `lighthouserc.json`, median of 3 runs on `/` and `/projects/relay/`, every category >= 0.95, CLS <= 0.01 and LCP <= 2.5 s. It needs `pnpm build` and Chrome; locally set `CHROME_PATH=$(node -p "require('@playwright/test').chromium.executablePath()")`. Local Windows recipe: docs/development.md.
 - `pnpm check:frozen` (CI job `check`, Stage 4 AC-14): the nine frozen `src/runtime/` files (scheduler, clock, triggers, focus-rule, resize, keys, controls-timing, main, api) against `b4271cb`; a recorded bug-fix exception needs its docs/decisions.md entry.
 
@@ -138,6 +138,30 @@ The AC numbers below are those of `PRPs/prds/stage-4-sections-effects.prd.md` an
 | **AC-12** Budgets and Lighthouse | `tests/unit/image-resolve-contract.test.ts` (the runtime never imports the image generators), `tests/unit/runtime-budget.test.ts`, `tests/unit/quality-gates.test.ts`, `tests/e2e/quality-gates.spec.ts`; Lighthouse medians only in the CI `lighthouse` job | `tests/unit/quality-gates.test.ts` updated for the LCP assertion (2500, median) |
 | **AC-13** Project pages | `tests/e2e/project-pages.spec.ts`, `tests/unit/content-copy.test.ts`, `tests/e2e/subpages-axe.spec.ts` (axe on the four project pages in both themes) | - |
 | **AC-14** Scheduler unchanged | `pnpm check:frozen` (CI job `check`) | `tests/unit/check-frozen-runtime.test.ts`; the Stage 3 behavior-rule specs above keep passing |
+
+## Stage 5 AC-to-spec mapping (Phase 1)
+
+The AC numbers below are those of `PRPs/prds/stage-5-extras.prd.md`. Phase 1 (Command Palette and shortcuts) covers AC-1 to AC-7 and the palette parts of AC-15 and AC-16; AC-8 to AC-12 and the 404 and closing parts of AC-15 and AC-16 were added as their phases landed; AC-13 and AC-14 follow.
+
+| AC | Covered by |
+|---|---|
+| **AC-1** Open and close | `tests/e2e/palette.spec.ts`, `tests/e2e/palette-build.spec.ts` (Esc keeps the building section building), `tests/unit/shortcut-keys.test.ts` |
+| **AC-2** Commands | `tests/unit/palette-commands.test.ts`, `tests/e2e/palette.spec.ts`, `tests/e2e/palette-build.spec.ts` (Run all, Replay, Speed) |
+| **AC-3** Combobox keyboard operation | `tests/e2e/palette.spec.ts` |
+| **AC-4** Filtering | `tests/unit/palette-match.test.ts`, `tests/unit/palette-commands.test.ts`, `tests/e2e/palette.spec.ts` |
+| **AC-5** Nav button | `tests/e2e/shortcuts-nav-button.spec.ts`, `tests/unit/shortcut-keys.test.ts`, `tests/unit/page-navigation.test.ts` |
+| **AC-6** Shortcuts dialog | `tests/e2e/shortcuts-nav-button.spec.ts`, `tests/e2e/palette-build.spec.ts`, `tests/unit/shortcut-keys.test.ts` |
+| **AC-7** Collapsed dock button opens the palette | `tests/e2e/palette-build.spec.ts`; `tests/e2e/controls-done-replay.spec.ts` updated (the "reopens the done state" assertions were dropped on purpose) |
+| **AC-8** Scroll spy | `tests/e2e/scroll-spy.spec.ts`, `tests/unit/scroll-spy-contract.test.ts` |
+| **AC-9** Card to project page transition | `tests/e2e/card-project-page.spec.ts`, `tests/unit/card-project-page.test.ts`, `tests/e2e/behavior-gaps.spec.ts` (updated) |
+| **AC-10** Back navigation restore | `tests/e2e/card-project-page-bfcache.spec.ts`; the persisted-restore branch never ran because this environment's Playwright Chromium never restores from bfcache |
+| **AC-11** 404 window | `tests/e2e/not-found-window.spec.ts`, `tests/e2e/not-found.spec.ts` (updated) |
+| **AC-12** 404 suggestion and timing | `tests/unit/not-found-suggest.test.ts`, `tests/e2e/not-found-window.spec.ts`, `tests/e2e/runtime-timeline-contract.spec.ts` (updated) |
+| **AC-13**, **AC-14** Easter eggs | authored by the test pair after this sync |
+| **AC-15** (palette and shortcuts parts) | `tests/e2e/palette-axe.spec.ts` (axe, tokens, no layout shift, both themes, 1280x800 and 375x812); the 404 parts: `tests/e2e/subpages-axe.spec.ts` (Phase 4) |
+| **AC-16** (palette parts) | `pnpm check:frozen` and `tests/unit/check-frozen-runtime.test.ts`; the budget specs and `pnpm check:budgets`; Lighthouse only in the CI `lighthouse` job; Stage 5 closing parts: `pnpm check:frozen`, `pnpm check:budgets`, `tests/unit/runtime-budget.test.ts` and `tests/unit/quality-gates.test.ts` |
+
+Two existing specs were updated, not weakened: `tests/e2e/theme.spec.ts` (the Ctrl K button is now one Tab stop before the theme toggle) and `tests/unit/page-navigation.test.ts` (the nav now carries the palette button).
 
 ### Test conventions for animated pages
 

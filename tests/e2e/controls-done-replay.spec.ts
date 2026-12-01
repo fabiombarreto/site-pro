@@ -1,5 +1,5 @@
 // PRPs/prds/stage-3-runtime.prd.md AC-3 Scroll hint (pulse after 4 s idle, stops at the next scroll),
-// AC-17 Done, collapsed dock and Replay (done text, collapse after about 4 s, the expand button, the footer summary in
+// AC-17 Done, collapsed dock and Replay (done text, collapse after about 4 s, the collapsed palette button, the footer summary in
 // its reserved slot, Replay from the dock and from the footer) (phase 4 plan: AC-A4, AC-A5, AC-A10)
 // Idle moments are sampled 500 ms or more away from their 4000 ms thresholds (the idle timer counts frame deltas capped
 // at 50 ms and the clock steps add up to about 50 ms of error).
@@ -55,7 +55,7 @@ test('the scroll hint pulses after 4 s without a scroll and stops at the next sc
   expect((await dockInfo(page)).pulse).toBe(true);
 });
 
-test('a finished 1x build shows the complete state with Replay, collapses after about 4 s, reopens from the expand button and fills the footer without moving anything', async ({
+test('a finished 1x build shows the complete state with Replay, collapses after about 4 s, opens the palette from the collapsed button and fills the footer without moving anything', async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -84,21 +84,24 @@ test('a finished 1x build shows the complete state with Replay, collapses after 
   await page.clock.runFor(3000);
   const collapsed = await dockInfo(page);
   expect(collapsed.state, 'collapsed at about 5 s').toBe('collapsed');
-  expect(collapsed.shown).toEqual(['expand']);
-  expect(await dockButtonName(page, 'expand')).toBe('Show build status');
+  expect(collapsed.shown).toEqual(['palette']);
+  expect(await dockButtonName(page, 'palette')).toBe('Open command palette');
   expect(collapsed.footer, 'the footer keeps its summary').toBe(
     `Built live in ${t}s · ↻ Replay`,
   );
 
-  await clickIn(page, '[data-dock-action="expand"]');
+  // Stage 5 AC-7: the collapsed button opens the palette; nothing reopens the done state any more.
+  await clickIn(page, '[data-dock-action="palette"]');
   await frames(page, 2);
-  const reopened = await dockInfo(page);
-  expect(reopened.state).toBe('done');
-  expect(reopened.text).toBe(done.text);
-  await page.clock.runFor(2000);
-  expect((await dockInfo(page)).state).toBe('done');
-  await page.clock.runFor(3000);
-  expect((await dockInfo(page)).state, 'collapses again').toBe('collapsed');
+  expect(
+    await page.evaluate(
+      () =>
+        (document.getElementById('command-palette') as HTMLDialogElement).open,
+    ),
+  ).toBe(true);
+  const afterOpen = await dockInfo(page);
+  expect(afterOpen.state, 'the dock stays collapsed').toBe('collapsed');
+  expect(afterOpen.text).toBe(collapsed.text);
 });
 
 test('Replay from the footer scrolls to the top, returns every section to pending and replays from the boot', async ({

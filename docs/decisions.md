@@ -285,6 +285,38 @@ The full decision table, with options and status, is docs/07-roadmap-and-decisio
 
 ---
 
+## [2026-11-26] Stage 5 PRD approved: the Command Palette, shortcuts, transitions, the ENOENT 404 and the easter eggs
+
+**Context:** Stage 5 · Extras needed its scope settled on top of the Stage 3 runtime and the Stage 4 sections (PRPs/prds/stage-5-extras.prd.md). The site had no `⌘K`, palette, `?` list or scroll-spy. The collapsed `❯_` only reopened the done state, a card click was a plain link, and the 404 was a bare heading. On Chrome for Windows, `Run all` had no guaranteed keyboard path. docs/06 planned the palette as a hydrated React island and the transition through Astro's view transitions, and the documented 404 suggestion `/projects` is not a page.
+**Decision:**
+- **Scope.** The whole of Stage 5 is in this PRD, with the easter eggs as the last phase, so they can move to v1.1 without touching the rest.
+- **Command Palette.**
+  - A native modal `<dialog>`, rendered as static HTML by a React component with no client directive, on every page. A bundled TypeScript module drives it, not a hydrated island (hydrating React would cost about 55 to 60 KB gzip).
+  - An accessible combobox with `aria-activedescendant`, wrapping arrows, Enter to run, focus back to the opener, a `No commands match "…"` state and a polite result count. A built-in fuzzy matcher, no dependency.
+  - Exactly the N6 commands. The build commands (`Run all`, `Replay the build`, `Speed`) appear only on `/`. `Go to <section>` does what the nav link does and leaves the next `Tab` in the section; off `/` it navigates to `/#<section>`. `Open project` shares the card path. GitHub and LinkedIn open in the same tab.
+- **How the palette opens.**
+  - It opens from `Ctrl/⌘ + K`, a new nav button and the collapsed `❯_`. The collapsed button is renamed `Open command palette` and no longer reopens the done state.
+  - The nav button reads `⌘K` on Apple platforms and `Ctrl K` elsewhere. The inline head script chooses the label before first paint. The button appears at every width and is hidden without JavaScript.
+  - `?` opens its own shortcuts dialog. The shortcut handlers live outside the frozen keys.ts, which already lets a plain `Esc` through to an open dialog.
+- **Scroll-spy.** An IntersectionObserver with a middle-line root margin marks the visible section's nav link with `aria-current="true"`, on `/` only. Only color and a transformed underline change.
+- **Card → project page.**
+  - The dock first types `open("slug");` at the window pace (≤ 350 ms). It does not type at `∞`, under reduced motion, on modifier clicks or without JavaScript.
+  - The page then opens with a native cross-document view transition (`@view-transition` under no-preference motion), not Astro's ClientRouter. Names are set in `pageswap` on the clicked card only, and the transition lasts about 300 ms.
+  - Browsers without the API get a plain navigation. Back restores `/` from the back/forward cache with nothing rebuilt, and a reverse morph is optional.
+- **The 404.**
+  - It becomes an `error.log` window in the page register, complete without JavaScript: the `<h1>` `Page not found.`, `Error: ENOENT: no such file or directory, open '<path>'` (the path filled as text), a suggestion and `Go home`.
+  - The suggestion is the closest `/projects/<slug>` (edit distance ≤ 2 or a prefix of at least 3 characters), otherwise `/#projects`.
+  - A light `aria-hidden` line types `open("/path");` before the window opens. No runtime runs on the 404.
+- **Easter eggs.**
+  - B25 ships on desktop. The first window dot is clickable but never focusable, it skips the section once, and a decorative `warn  Window closed. Building anyway...` Toast shows above the dock for about 2.5 s.
+  - `warn  Coffee level low` ships at 1 in 20 page loads, shown together with `Initializing application...`, so no boot timing changes. It never shows on Replay, Play build, reduced motion or `∞`.
+- **Runtime boundary.** No frozen runtime file changes. The palette only reads `getControls()`.
+
+**Reason:** Approved by the owner on 2026-11-26. The JavaScript budget stays almost untouched, the runtime stays home-only with no state carried across pages, the existing `Esc` yielding is reused, and every page keeps working without JavaScript. The palette's `Run all` covers a swallowed `Shift + Esc`.
+**Areas affected:** navigation, build, content, visual-design
+
+---
+
 <!-- Template for future entries:
 
 ## [YYYY-MM-DD] Title of the decision

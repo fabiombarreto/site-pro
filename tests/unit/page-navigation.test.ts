@@ -119,10 +119,24 @@ describe('NavBar', () => {
     );
   });
 
-  it('has no command palette button, handlers, replay or contact form', () => {
+  it('opens the command palette from a named button that is the first of the actions', () => {
     const html = renderNav();
-    expect(html).not.toContain('⌘');
-    expect(html).not.toMatch(/palette|kbd|Replay/i);
+    const actions = html.slice(html.indexOf('sp-nav-actions'));
+    const button = actions.match(/<button[^>]*data-palette-open[^>]*>/);
+    expect(button).not.toBeNull();
+    expect(button![0]).toContain('type="button"');
+    expect(button![0]).toContain('aria-label="Command palette (Ctrl K)"');
+    expect(button![0]).toContain('aria-keyshortcuts="Control+K"');
+    expect(actions.indexOf('data-palette-open')).toBeLessThan(
+      actions.indexOf('data-theme-toggle'),
+    );
+    expect(html).toContain('Ctrl K');
+    expect(html).toContain('⌘K');
+  });
+
+  it('has no inline handlers, replay or contact form', () => {
+    const html = renderNav();
+    expect(html).not.toMatch(/Replay/i);
     expect(html).not.toMatch(/\bon[a-z]+=/);
     expect(html).not.toMatch(/mailto:|\btel:|<form|@[a-z0-9-]+\.[a-z]{2,}/i);
   });

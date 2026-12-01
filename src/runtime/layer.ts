@@ -4,20 +4,29 @@ import { createCommandDock } from '../components/build/CommandDock';
 import type { DockAction } from '../components/build/CommandDock';
 import { createFooterBuild } from '../components/build/FooterBuild';
 import { createPendingOutline } from '../components/build/PendingOutline';
+import { createToast } from '../components/build/Toast';
 import type { Speed } from '../scripts/build-mode';
+import { OPEN_PALETTE_EVENT } from '../scripts/palette-events';
+import { projectSlugFromPath } from '../scripts/project-path';
 import { buildStrings } from '../strings';
 import type { Clock } from './clock';
 import { doneCollapsed, hintPulsing, skipHeld } from './controls-timing';
 import {
   BOOT_NAV_AT_MS,
+  TOAST_MS,
   bootLogCount,
+  coffeeSelected,
   commandEnterAt,
   dockLogEnd,
   foldProgress,
   formatSeconds,
+  isPlainPrimaryClick,
   navSlideProgress,
+  openCallChars,
+  openCallDuration,
   spinnerFrame,
   stepIndexAt,
+  toastOpacity,
   windowCloseProgress,
   windowCommandChars,
   windowOpenProgress,
@@ -75,8 +84,17 @@ interface Slot {
   counted: boolean;
 }
 
+let firstLayer = true;
+
 export function createBuildLayer(options: LayerOptions): BuildLayer {
   const { sections, timelines, actions } = options;
+  const coffee =
+    firstLayer &&
+    !options.ready &&
+    options.speed !== 'inf' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    coffeeSelected(Math.random());
+  firstLayer = false;
   const root = document.createElement('div');
   root.className = 'sp-build-layer';
   root.setAttribute('data-build-layer', '');
@@ -86,7 +104,6 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
 
   const html = document.documentElement;
   const nav = document.querySelector<HTMLElement>('.sp-nav');
-  let lastDoneText = '';
   const dock = createCommandDock({
     speed: options.speed,
     onAction(action: DockAction) {
@@ -94,7 +111,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
       else if (action === 'speed') actions.cycleSpeed();
       else if (action === 'replay') actions.replay();
       else if (action === 'play') actions.play();
-      else reopen();
+      else document.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT));
     },
   });
   root.append(dock.el);
@@ -160,12 +177,13 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
   let uiMs = 0;
   let lastUiNow = 0;
   let cancelUi: (() => void) | null = null;
-
-  function reopen() {
-    dock.setState('done');
-    dock.setDone(lastDoneText);
-    armUi('collapse');
-  }
+  let currentSpeed: Speed = options.speed;
+  let leaving = false;
+  let cancelLeave: (() => void) | null = null;
+  let toast: ReturnType<typeof createToast> | null = null;
+  let cancelToast: (() => void) | null = null;
+  let restoreDock: (() => void) | null = null;
+  let savedUiMode: Ui = 'none';
 
   function onUiFrame(now: number) {
     const dt = Math.min(Math.max(now - lastUiNow, 0), 50);
@@ -208,6 +226,55 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  const onCardClick = (event: MouseEvent) => {
+    if (leaving) {
+      event.preventDefault();
+      return;
+    }
+    if (event.defaultPrevented || !isPlainPrimaryClick(event)) return;
+    if (currentSpeed === 'inf') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>('a.sp-card-link');
+    if (!link) return;
+    const slug = projectSlugFromPath(link.pathname);
+    if (!slug) return;
+    event.preventDefault();
+    leaving = true;
+    restoreDock = dock.snapshot();
+    savedUiMode = uiMode;
+    armUi('none');
+    dock.setState('typing');
+    dock.setOpacity(1);
+    dock.setLog(null);
+    const text = buildStrings.openCall(slug);
+    const start = options.clock.now();
+    const render = (now: number) => {
+      const elapsed = now - start;
+      dock.setCommand(text, openCallChars(elapsed, text.length), true);
+      if (elapsed >= openCallDuration(text.length)) {
+        cancelLeave?.();
+        cancelLeave = null;
+        location.assign(link.href);
+      }
+    };
+    render(start);
+    cancelLeave = options.clock.onFrame(render);
+  };
+  document.addEventListener('click', onCardClick);
+
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (!event.persisted || !leaving) return;
+    cancelLeave?.();
+    cancelLeave = null;
+    leaving = false;
+    restoreDock?.();
+    restoreDock = null;
+    armUi(savedUiMode);
+  };
+  window.addEventListener('pageshow', onPageShow);
+
   const boxOf = (el: HTMLElement): Box => {
     const r = el.getBoundingClientRect();
     return {
@@ -238,12 +305,43 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
   });
   placeAll();
 
+  const clearToast = () => {
+    cancelToast?.();
+    cancelToast = null;
+    toast?.el.remove();
+    toast = null;
+  };
+
+  const showToast = () => {
+    clearToast();
+    const next = createToast('warn', buildStrings.windowClosed);
+    toast = next;
+    root.append(next.el);
+    const start = options.clock.now();
+    const render = (now: number) => {
+      const elapsed = now - start;
+      if (elapsed >= TOAST_MS) {
+        clearToast();
+        return;
+      }
+      next.setOpacity(toastOpacity(elapsed));
+    };
+    render(start);
+    cancelToast = options.clock.onFrame(render);
+  };
+
+  const closeFromDot = () => {
+    actions.skip();
+    showToast();
+  };
+
   const ensureWindow = (slot: Slot): Win => {
     if (slot.win) return slot.win;
     const win = createBuildWindow(
       slot.timeline.file,
       slot.timeline.section,
       actions.skip,
+      closeFromDot,
     );
     slot.win = win;
     root.append(win.el);
@@ -295,6 +393,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
       slot.counted = true;
       doneCount++;
     }
+    if (leaving) return;
     dock.setLog(null);
     dock.setOpacity(1);
     if (wasRunning && skipped) {
@@ -330,12 +429,14 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
         boot = createBootTerminal();
         root.append(boot.el);
       }
-      if (state === 'command' && id !== heroId) dock.setState('typing');
+      if (state === 'command' && id !== heroId && !leaving) {
+        dock.setState('typing');
+      }
       if (state === 'window' || state === 'building' || state === 'closing') {
         const win = ensureWindow(slot);
         win.setState(state === 'window' ? 'opening' : state);
       }
-      if (state === 'closing' && previous !== 'closing') {
+      if (state === 'closing' && previous !== 'closing' && !leaving) {
         dock.setState('created');
         dock.setLog(null);
         dock.setCreated(
@@ -365,12 +466,18 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
           boot.setCommand(tl.command, typedChars(t, tl.command), true);
           boot.setLogs(
             [
-              buildStrings.initializing,
-              buildStrings.openingFile(tl.file),
-            ].slice(0, bootLogCount(t, enterAt)),
+              { text: buildStrings.initializing, level: 'info' as const },
+              ...(coffee
+                ? [{ text: buildStrings.coffeeLow, level: 'warn' as const }]
+                : []),
+              {
+                text: buildStrings.openingFile(tl.file),
+                level: 'info' as const,
+              },
+            ].slice(0, bootLogCount(t, enterAt, coffee ? 1 : 0)),
           );
           const fold = foldProgress(t, tl);
-          if (fold > 0) {
+          if (fold > 0 && !leaving) {
             if (!foldRect) foldRect = dock.getRect();
             boot.setFold(fold, foldRect);
             dock.setState('building');
@@ -379,11 +486,11 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
             dock.setOpacity(fold);
             if (fold >= 1) removeBoot();
           }
-        } else if (t >= tl.windowEnd && slot.state !== 'closing') {
+        } else if (t >= tl.windowEnd && slot.state !== 'closing' && !leaving) {
           if (queueText !== null) dock.setQueued(queueText);
           else dock.setBuilding(fileName(tl.file), spinnerFrame(loopMs));
         }
-      } else if (slot.state !== 'closing') {
+      } else if (slot.state !== 'closing' && !leaving) {
         if (queueText !== null) {
           dock.setState('building');
           dock.setLog(null);
@@ -427,13 +534,16 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
       let total = 0;
       for (const slot of slots.values()) total += slot.elapsed;
       const seconds = formatSeconds(total, 1);
-      lastDoneText = buildStrings.complete(timelines.length, seconds);
-      dock.setState('done');
-      dock.setDone(lastDoneText);
-      armUi('collapse');
+      const doneText = buildStrings.complete(timelines.length, seconds);
+      if (!leaving) {
+        dock.setState('done');
+        dock.setDone(doneText);
+        armUi('collapse');
+      }
       footer?.setSummary(seconds);
     },
     setSpeed(next) {
+      currentSpeed = next;
       dock.setSpeed(next);
     },
     setQueue(position, total) {
@@ -442,6 +552,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
       // Render at once so the dock never shows one frame of stale typing; the
       // hero's dock stays hidden until its boot folds into it.
       if (
+        !leaving &&
         queueText !== null &&
         startedId !== null &&
         startedId !== heroId &&
@@ -456,6 +567,11 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
       destroyed = true;
       cancelUi?.();
       cancelUi = null;
+      cancelLeave?.();
+      cancelLeave = null;
+      clearToast();
+      document.removeEventListener('click', onCardClick);
+      window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('scroll', onScroll);
       footer?.clear();
       observer.disconnect();

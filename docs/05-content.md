@@ -105,13 +105,15 @@ Only personal projects appear on the site; client work stays in the CV and on Li
 | Project page | `open("slug");` | — | — | — | — |
 | End | — | — | — | — | `✔ Build complete: 5 sections in 9.6s` |
 | Hint | — | — | — | — | `scroll ↓` (in the idle dock) |
-| 404 | `open("/path");` | — | `error.log` | — | `Error: ENOENT: no such file or directory, open '/path'` · `Did you mean /projects?` |
+| 404 | `open("/path");` | — | `error.log` | — | `Page not found.` · `Error: ENOENT: no such file or directory, open '/path'` · `Did you mean /projects/<slug>?` (the closest project page) or `Did you mean /#projects?` · `Go home` |
 
 Every completion line also shows the build time, such as `(2.31s)`.
 
 Arguments and logs come from the content (B22, Stage 4 PRD): `hero.photo("…")` names the photo file, `hero.intro("12+ years shipping…")` and `about.text("I'm a full-stack software…")` quote the first words of the text, `hero.links(["GitHub", "LinkedIn"])` lists the link labels, `projects.card("<slug>")` comes once per project and the `4 found` count comes from the projects collection. Each build script declares its dock log. On screen, window commands are cut to 29 characters with `…`.
 
-Possible easter eggs (Stage 5): a rare `warn  Coffee level low` during the boot, or `warn  Window closed. Building anyway...` when someone clicks the first dot of a build window.
+Easter eggs (Stage 5 PRD, 2026-11-26): `warn  Coffee level low` in the boot on 1 page load in 20, and a Toast `warn  Window closed. Building anyway...` when someone clicks the first dot of a build window (desktop only).
+
+Command Palette and shortcuts microcopy (Stage 5 PRD): the commands `Go to About`, `Go to Projects`, `Go to Stack`, `Go to Contact`, `Open project: <name>`, `Run all`, `Replay the build`, `Speed: 1×`, `Speed: 2×`, `Speed: instant`, `Theme: Midnight`, `Theme: Daylight`, `Open GitHub`, `Open LinkedIn`; the empty result `No commands match "<query>"`; the result count `<n> commands`; the nav button `⌘K` or `Ctrl K`, named `Command palette (Ctrl K)`; the collapsed dock button `Open command palette`; the shortcuts dialog lists `Esc` (skip the current section build), `Shift + Esc` (build every remaining section), `Ctrl/⌘ + K` (open the Command Palette) and `?` (show this list), with a `Close` button.
 
 ---
 

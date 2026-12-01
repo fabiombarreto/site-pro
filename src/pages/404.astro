@@ -1,20 +1,52 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { Backdrop, DEFAULT_GLOWS } from '../components/page/Backdrop';
-import { Button } from '../components/page/Button';
+import { ErrorWindow } from '../components/page/ErrorWindow';
 import { Footer } from '../components/page/Footer';
 import { NavBar } from '../components/page/NavBar';
+import { SPEED_STORAGE_KEY, WATCHDOG_MS } from '../scripts/build-mode';
 import { loadSiteChrome, pageTitle } from '../sections/site-chrome';
 import { strings } from '../strings';
 import '../styles/subpages.css';
 
 const { profile, links, sourceHref } = await loadSiteChrome();
+const slugs = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => p.id);
 ---
 
 <Base
   title={pageTitle(strings.notFound.title, profile)}
   description={profile.subtitle}
 >
+  <script
+    slot="head"
+    is:inline
+    define:vars={{ speedKey: SPEED_STORAGE_KEY, watchdogMs: WATCHDOG_MS }}
+  >
+    // Keep in sync with parseSpeed in src/scripts/build-mode.ts. Read only.
+    (function () {
+      const root = document.documentElement;
+      let speed = '1';
+      try {
+        const raw = localStorage.getItem(speedKey);
+        if (raw === '2' || raw === 'inf') speed = raw;
+      } catch {
+        // Storage may be blocked; keep the default speed.
+      }
+      const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      if (reduced || speed === 'inf') return;
+      root.setAttribute('data-enoent-typing', '');
+      setTimeout(function () {
+        if (!root.hasAttribute('data-enoent-started')) {
+          root.removeAttribute('data-enoent-typing');
+        }
+      }, watchdogMs);
+    })();
+  </script>
   <div class="sp-page">
     <Backdrop glows={DEFAULT_GLOWS} />
     <div class="sp-page-content">
@@ -24,12 +56,12 @@ const { profile, links, sourceHref } = await loadSiteChrome();
         homeHref="/"
       />
       <main id="main" tabindex="-1" class="sp-subpage sp-notfound">
-        <h1 class="text-3xl sp-notfound-title">{strings.notFound.title}</h1>
-        <Button variant="primary" href="/">
-          {strings.notFound.homeLink}
-        </Button>
+        <ErrorWindow slugs={slugs} homeHref="/" />
       </main>
       <Footer sourceHref={sourceHref} owner={profile.name} />
     </div>
   </div>
+  <script>
+    import '../scripts/not-found';
+  </script>
 </Base>

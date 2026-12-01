@@ -15,7 +15,7 @@ export type DockState =
   | 'reduced'
   | 'collapsed';
 
-export type DockAction = 'skip' | 'speed' | 'replay' | 'play' | 'expand';
+export type DockAction = 'skip' | 'speed' | 'replay' | 'play' | 'palette';
 
 export interface CommandDock {
   el: HTMLDivElement;
@@ -31,6 +31,7 @@ export interface CommandDock {
   setPulse(on: boolean): void;
   setOpacity(value: number): void;
   getRect(): DOMRect;
+  snapshot(): () => void;
 }
 
 const VISIBLE: Record<DockState, DockAction[]> = {
@@ -41,7 +42,7 @@ const VISIBLE: Record<DockState, DockAction[]> = {
   idle: ['speed'],
   done: ['replay'],
   reduced: ['play'],
-  collapsed: ['expand'],
+  collapsed: ['palette'],
 };
 
 export function createCommandDock(options: {
@@ -85,10 +86,10 @@ export function createCommandDock(options: {
     ),
     replay: makeButton('replay', buildStrings.replay, buildStrings.replayLabel),
     play: makeButton('play', buildStrings.play, buildStrings.playLabel),
-    expand: makeButton(
-      'expand',
+    palette: makeButton(
+      'palette',
       buildStrings.collapsedGlyph,
-      buildStrings.expandLabel,
+      buildStrings.paletteLabel,
       ' sp-dock-fab',
     ),
   };
@@ -228,6 +229,31 @@ export function createCommandDock(options: {
     },
     getRect() {
       return el.getBoundingClientRect();
+    },
+    snapshot() {
+      const savedState = state;
+      const savedMode = mode;
+      const savedNodes = Array.from(status.childNodes);
+      const savedHint = hint.textContent ?? '';
+      const savedLog = lastLog;
+      const savedOpacity = lastOpacity;
+      return () => {
+        state = savedState;
+        mode = savedMode;
+        el.setAttribute('data-state', savedState);
+        status.replaceChildren(...savedNodes);
+        hint.textContent = savedHint;
+        syncButtons(savedState);
+        lastLog = savedLog;
+        if (savedLog === null) {
+          log.replaceChildren();
+        } else {
+          logLine.setText(savedLog);
+          log.replaceChildren(logLine.el);
+        }
+        lastOpacity = savedOpacity;
+        el.style.opacity = savedOpacity;
+      };
     },
   };
 }

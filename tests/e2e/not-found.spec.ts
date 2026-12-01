@@ -1,5 +1,6 @@
 // PRPs/prds/stage-2-foundation.prd.md AC-14 Project pages and 404, unknown paths (phase 6 plan: AC-A3)
-// An unknown path is answered with HTTP 404 and the plain page-register not-found page.
+// An unknown path is answered with HTTP 404 and the page-register not-found page: since stage-5-extras AC-11 its
+// content is the error.log window (see not-found-window.spec.ts); the bans below still hold for it.
 import { expect, test } from '@playwright/test';
 import { textOf } from './support/home';
 
@@ -52,7 +53,7 @@ test.describe('the 404 document', () => {
     );
   });
 
-  test('is a plain page with one skip target, no build layer, form, mailto or tel', () => {
+  test('is a page-register page with one skip target, no build layer, form, mailto or tel', () => {
     expect(html).toMatch(/<main\b(?=[^>]*\bid="main")(?=[^>]*\btabindex="-1")/);
     expect(html).not.toMatch(/\bsp-(boot|dock|dock-fab|window|select|skel)\b/);
     expect(html).not.toContain('data-build');

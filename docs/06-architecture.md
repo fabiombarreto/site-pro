@@ -33,7 +33,7 @@ A **static, presentation-only** website: no login, no accounts, no backend, no A
 | Content | Astro Content Collections, with schemas validating the fields from [05](05-content.md) | A content mistake breaks the build, not the site |
 | Syntax highlighting | Shiki (built into Astro) for static snippets; a minimal tokenizer of our own for typed commands | — |
 | Images | Astro image optimization (`astro:assets` with `sharp`; `photo` and `cover` are `image()` content fields; AVIF/WebP, responsive sizes) | Stage 4 PRD. A tiny blurred version of each cover is generated with the images and inlined for the build effect |
-| Page transitions | Astro view transitions | The card grows into the project page header |
+| Page transitions | Native cross-document view transitions (`@view-transition`, names set in `pageswap` on the clicked card only), not Astro's ClientRouter | The card grows into the project page header with no JavaScript for the transition; a plain navigation where the API is missing; the runtime stays home-only with no state carried across pages (Stage 5 PRD) |
 | ASCII art | A build script that turns the hero photo into ASCII (resizes it and maps each pixel's brightness to `@%#*+=-:. `) for its build effect (D12) | Generated once at build time, at no cost in the browser. About 48 columns, transparent pixels as spaces, serialized as data on the photo's build target (never page text) and drawn only in the build layer (Stage 4 PRD) |
 | Share image (OG) | Generated at build time (e.g. Satori), in the site's look | — |
 
@@ -49,14 +49,14 @@ Compared with a React-only framework such as Next.js, for this site:
 | Complete HTML without JS | Yes, effortlessly | Yes, with SSG and Server Components, but it takes care |
 | Build animation | The imperative runtime works directly on the DOM | Typing character by character through state causes one render per letter; in practice you end up using `ref` and manipulating the DOM "outside" React |
 | Shared state between interactive parts | nanostores between islands | Context or a store |
-| Card → project page morph | Built-in view transitions | Possible, with more custom work |
+| Card → project page morph | Cross-document view transitions in the platform, so an MPA needs no router | Possible, with more custom work |
 | Typed Markdown content | Native Content Collections | Needs an extra library |
 | Login, API, app features | Not the focus | The natural path, but **out of scope** for this site |
 
 ### How React is used
 
 - **Static by default.** React components such as `NavBar`, `ProjectCard` and `StackGroup` are rendered to HTML at build time without a client directive, so they ship no JS.
-- **Hydrated islands only where needed.** Command Palette (`client:idle`), the theme toggle and, in v1.1, the interactive dock (`client:visible`). The mobile menu is a static HTML `popover`: it opens and closes without JavaScript and needs no hydration (Stage 2 PRD).
+- **Hydrated islands only where needed.** None in v1: the theme toggle (Stage 2 PRD) and the Command Palette (Stage 5 PRD) render to static HTML and are driven by small progressive-enhancement scripts, because hydrating React would cost about 55 to 60 KB gzip; the palette is a native `<dialog>`. In v1.1, the interactive dock may be an island (`client:visible`). The mobile menu is a static HTML `popover`: it opens and closes without JavaScript and needs no hydration (Stage 2 PRD).
 - **The runtime stays outside React.** It manipulates the DOM directly, draws the build layer and publishes its state (current section, progress, status) to nanostores. Hydrated islands subscribe to that state; static parts of the page react through `data-*` attributes and CSS.
 - **React stays off the critical path.** The hero build never waits for React to load.
 
@@ -78,7 +78,7 @@ Compared with a React-only framework such as Next.js, for this site:
       speed set to ∞         → instant mode
       otherwise              → marks sections as "pending" (invisible, space reserved)
  2. The runtime (a small deferred module) wires the triggers, draws the dock and the windows, and builds sections as the visitor scrolls.
- 3. React islands (Command Palette, theme toggle) hydrate later, off the critical path.
+ 3. Small deferred scripts (the Command Palette, the shortcuts, the theme toggle, scroll-spy) wire their static markup, off the critical path.
 ```
 
 The key idea: **the server delivers the final result, and the browser "rewinds" it to build it in front of the visitor.** SEO, accessibility and the no-JS experience come for free, and the inline `<head>` script prevents a flash of content before the build.
@@ -129,7 +129,7 @@ site-pro/
 
 ### Dock accessibility
 
-The dock is a `role="group"` named "Site build". Its status text, log and hint are aria-hidden. Its controls are persistent real buttons toggled with `hidden`, so focus survives a state change: "Skip this section's build", "Build speed: 1×. Switch to 2×" (and its two siblings, which also repeat the visible glyph), "Replay the build", "Play the build animation" and "Show build status". Every other layer child (boot terminal, windows, outlines, effects) is aria-hidden. Phase 4 modules: `controls-timing` (pure constants and mappings), `keys`, `focus-rule`, `resize`, `api` and the `FooterBuild` factory.
+The dock is a `role="group"` named "Site build". Its status text, log and hint are aria-hidden. Its controls are persistent real buttons toggled with `hidden`, so focus survives a state change: "Skip this section's build", "Build speed: 1×. Switch to 2×" (and its two siblings, which also repeat the visible glyph), "Replay the build", "Play the build animation" and "Open command palette" (the collapsed `❯_`, Stage 5 PRD). Every other layer child (boot terminal, windows, outlines, effects) is aria-hidden. Phase 4 modules: `controls-timing` (pure constants and mappings), `keys`, `focus-rule`, `resize`, `api` and the `FooterBuild` factory.
 
 ## Accessibility
 
@@ -141,7 +141,7 @@ The dock is a `role="group"` named "Site build". Its status text, log and hint a
 - Visible focus everywhere: a 2 px `--accent` ring with a 2 px offset.
 - `prefers-reduced-motion` is respected, and the speed control is always available.
 - AA contrast in both themes (see [03 · Color tokens](03-design-system.md#color-tokens)).
-- The Command Palette follows the accessible *combobox* pattern.
+- The Command Palette is a native modal `<dialog>` and follows the accessible *combobox* pattern (focus stays in the input, `aria-activedescendant`, a polite result count); `?` opens a separate shortcuts dialog. A plain `Esc` closes either dialog without skipping a build, because the runtime yields `Esc` to an open dialog.
 
 ## SEO and sharing
 

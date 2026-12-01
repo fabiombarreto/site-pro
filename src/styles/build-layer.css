@@ -144,6 +144,26 @@
   pointer-events: none;
 }
 
+.sp-toast {
+  position: fixed;
+  bottom: calc(
+    max(var(--space-6), env(safe-area-inset-bottom)) + var(--dock-height) +
+      var(--space-2)
+  );
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(var(--dock-width), calc(100vw - var(--space-8)));
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sp-dot-close {
+  cursor: pointer;
+}
+
 .sp-dock[data-state='hidden'] {
   opacity: 0;
 }

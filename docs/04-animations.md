@@ -74,6 +74,10 @@ pending ──► queued ──► command ──► window ──► building �
 | Gap between siblings (stagger) | 90 ms | |
 | Card build | ≈ 300–350 ms per card, 120 ms overlap | Never more than two cards building at once (Stage 4 PRD; was ≈ 450 ms) |
 | Window closing | 300 ms | |
+| Card → page: `open("slug");` | 12 ms per character, ≤ 350 ms | Typed in the dock at the window pace before the project page opens; skipped at `∞`, under reduced motion, on modifier or middle clicks (Stage 5 PRD) |
+| Card → page view transition | ≈ 300 ms | Native cross-document transition: the clicked card's cover and title grow into the page header; none under reduced motion or where the API is missing (Stage 5 PRD) |
+| 404 line typing | Dock pace, ≤ 1.2 s | `open("/typed-path");`, longer paths cut with `…` in the typed line only, then the `error.log` window opens (280 ms); shown at once under reduced motion or `∞` (Stage 5 PRD) |
+| Toast | ≈ 2.5 s | The `warn` Toast of the window-dot easter egg, just above the dock, in real time (Stage 5 PRD) |
 | Cursor | 530 ms on / 530 ms off | A common terminal default |
 | **Budget: hero** | **≤ 3.2 s** | From load to the complete hero, boot included |
 | **Budget: other sections** | **≤ 2.5 s** | From trigger to usable content, measured at the `✔ <Section> Section created.` line (Stage 4 PRD) |
@@ -115,6 +119,8 @@ idle                                    █   dock: ❯ █
 | `boot-fold` | Boot terminal | The terminal shrinks and slides to the bottom of the screen, becoming the dock. | 300 ms |
 | `window-open` | Build window | The window scales up from 0.96 and fades in, with its origin at the dock, as if it came out of it. | 280 ms |
 | `window-close` | Build window | The title bar, command bar, border and shadow fade; the body (the section) stays. | 300 ms |
+| `toast` | Above the dock | A log line in the Toast style appears at once and fades away (opacity and transform); decorative and `aria-hidden` (Stage 5 PRD). | ≈ 2.5 s |
+| `page-morph` | Card → project page | A native cross-document view transition: names are set in `pageswap` on the clicked card's cover and title only and match the project header (Stage 5 PRD). | ≈ 300 ms |
 
 ### Elements
 
@@ -156,8 +162,8 @@ To be evaluated in the design prototype:
 
 | Control | Where | Effect |
 |---|---|---|
-| **Skip** | `Esc`, the `» Skip` button in the dock, a click on the window's title bar or command bar | Finishes the current section immediately |
-| **Run all** | `Shift + Esc`, palette | Finishes every remaining section at once |
+| **Skip** | `Esc`, the `» Skip` button in the dock, a click on the window's title bar or command bar, or on its first dot (the easter egg, with a `warn` Toast, desktop only) | Finishes the current section immediately |
+| **Run all** | `Shift + Esc`, palette (the keyboard path if a browser swallows `Shift + Esc`) | Finishes every remaining section at once |
 | **Speed** | Dock (`1×` → `2×` → `∞`), palette | Multiplies every timing. Saved in the browser |
 | **Replay** | Dock (when done), footer, palette | Scrolls to the top, hides every section and builds the site again |
 | **Play build** | Dock, only with reduced motion | Plays the build at 1× because the visitor asked for it |
