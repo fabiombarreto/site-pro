@@ -141,7 +141,7 @@ The AC numbers below are those of `PRPs/prds/stage-4-sections-effects.prd.md` an
 
 ## Stage 5 AC-to-spec mapping (Phase 1)
 
-The AC numbers below are those of `PRPs/prds/stage-5-extras.prd.md`. Phase 1 (Command Palette and shortcuts) covers AC-1 to AC-7 and the palette parts of AC-15 and AC-16; AC-8 to AC-12 and the 404 and closing parts of AC-15 and AC-16 were added as their phases landed; AC-13 and AC-14 follow.
+The AC numbers below are those of `PRPs/prds/stage-5-extras.prd.md`. Phase 1 (Command Palette and shortcuts) covers AC-1 to AC-7 and the palette parts of AC-15 and AC-16; AC-8 to AC-12 and the 404 and closing parts of AC-15 and AC-16 were added as their phases landed, and AC-13 and AC-14 were mapped after the merge of PR #4.
 
 | AC | Covered by |
 |---|---|
@@ -157,7 +157,8 @@ The AC numbers below are those of `PRPs/prds/stage-5-extras.prd.md`. Phase 1 (Co
 | **AC-10** Back navigation restore | `tests/e2e/card-project-page-bfcache.spec.ts`; the persisted-restore branch never ran because this environment's Playwright Chromium never restores from bfcache |
 | **AC-11** 404 window | `tests/e2e/not-found-window.spec.ts`, `tests/e2e/not-found.spec.ts` (updated) |
 | **AC-12** 404 suggestion and timing | `tests/unit/not-found-suggest.test.ts`, `tests/e2e/not-found-window.spec.ts`, `tests/e2e/runtime-timeline-contract.spec.ts` (updated) |
-| **AC-13**, **AC-14** Easter eggs | authored by the test pair after this sync |
+| **AC-13** Closing a window (B25) | `tests/e2e/window-close-toast.spec.ts` (one skip within a frame, the `warn` Toast above the dock for about 2.5 s, no focus on the dots, compact title bar without dots, axe while the Toast shows), `tests/unit/runtime-layer-timing.test.ts` (Toast timing and opacity) |
+| **AC-14** Coffee level low | `tests/e2e/coffee-boot.spec.ts` (with the `tests/e2e/support/coffee.ts` helper: the line shows with Initializing and before Opening, hero readable by 2.0 s and final by 3.2 s, never at 0.05 or more, never on Replay, Play build, reduced motion or a saved infinity), `tests/unit/runtime-layer-timing.test.ts` (the selection function over [0, 0.05)) |
 | **AC-15** (palette and shortcuts parts) | `tests/e2e/palette-axe.spec.ts` (axe, tokens, no layout shift, both themes, 1280x800 and 375x812); the 404 parts: `tests/e2e/subpages-axe.spec.ts` (Phase 4) |
 | **AC-16** (palette parts) | `pnpm check:frozen` and `tests/unit/check-frozen-runtime.test.ts`; the budget specs and `pnpm check:budgets`; Lighthouse only in the CI `lighthouse` job; Stage 5 closing parts: `pnpm check:frozen`, `pnpm check:budgets`, `tests/unit/runtime-budget.test.ts` and `tests/unit/quality-gates.test.ts` |
 
