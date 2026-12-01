@@ -1,0 +1,58 @@
+# TDD initial suite — phase 4
+# Source PRD: PRPs/prds/stage-5-extras.prd.md (Acceptance Criteria)
+# Source plan: C:/repos/site-pro/PRPs/plans/stage-5-extras-phase-4-enoent-404.plan.md
+# Mode: test-after (tdd: false; test_frameworks: [vitest, playwright])
+# Aggregate verdict: SUITE_DRAFT_WRITTEN
+# Generated: 2026-11-27
+# Recovery: DISPUTE_UPHELD_TEST_WRONG (PRPs/reports/stage-5-extras/phase-4/halt.json), targeted correction plus the phase's coverage.
+# Test files live in the feature worktree C:/repos/site-pro/.worktrees/stage-5-extras (paths below are relative to it).
+# This replaces phase 3's APPROVED manifest, archived at PRPs/reports/stage-5-extras/phase-3/test-suite.diff.
+
+## AC outcomes
+
+| AC | Outcome | Path / mapping |
+|---|---|---|
+| AC-11 (plan AC-A1) 404 status, error.log window, h1, ENOENT line with path, suggestion, Go home; no-JS variant | NEW_TEST_REQUIRED | tests/e2e/not-found-window.spec.ts (settled window with JS; without JavaScript) |
+| AC-11 (plan AC-A2) markup path as text, 120-character path cut with … on one reserved line | NEW_TEST_REQUIRED | tests/e2e/not-found-window.spec.ts (markup path via /%3Cb%3Ex%3C/b%3E; long path: one line, same box height and width as /nope and as the no-JS window), tests/unit/not-found-suggest.test.ts (decodePath, cutPath) |
+| AC-11 (plan AC-A3) aria-hidden typed open("/nope"); at the dock pace, window opens with opacity and transform within 1.2 s; watchdog; reduced motion and saved infinity show the window at once | NEW_TEST_REQUIRED | tests/e2e/not-found-window.spec.ts (fake clock sampled every 16 ms; watchdog with the 404 script aborted; reduced motion; saved infinity read only), tests/unit/not-found-suggest.test.ts (12 ms per character, 350 ms cap, total within 1.2 s, ellipsis in the typed line only) |
+| AC-11 (plan AC-A4) box equals no-JS box ±0.5 px, layout shift ≤ 0.01, no runtime loaded, nothing stored | NEW_TEST_REQUIRED | tests/e2e/not-found-window.spec.ts (settled box vs no-JS box, summed layout shift, runtime bundle never requested, storage empty) |
+| AC-11 existing: 404 HTML carries no build script or runtime hook | EXISTING_TEST_UPDATED | tests/e2e/runtime-timeline-contract.spec.ts (see ledger) |
+| AC-11 existing: plain 404 pins (status, h1, Go home, title, bans) | EXISTING_TEST_UPDATED | tests/e2e/not-found.spec.ts (wording only; see ledger) |
+| AC-12 suggestion | NEW_TEST_REQUIRED | tests/unit/not-found-suggest.test.ts (real slugs: /projects/rely, /projects/site, /nope, /projects/zzzzzz, /about, case, trailing slash, distance 2 vs 3, prefix length 3), tests/e2e/not-found-window.spec.ts (the same in the page, link text equals the destination, following the suggestion) |
+| AC-15 (404 parts) axe in Midnight and Daylight at 1280x800 and 375x812 on the settled 404 | EXISTING_TEST_UPDATED | tests/e2e/subpages-axe.spec.ts (the /nope cases now wait for the opening to finish; see ledger) |
+| AC-15 (404 parts) documented tokens, no horizontal overflow | NEW_TEST_REQUIRED | tests/e2e/not-found-window.spec.ts (both themes, both viewports, /nope and a 120-character path) |
+| AC-16 budgets, frozen runtime | EXISTING_TEST_COVERS | tests/unit/runtime-budget.test.ts, tests/unit/quality-gates.test.ts, tests/unit/check-frozen-runtime.test.ts, tests/e2e/css-budget.spec.ts, tests/e2e/quality-gates.spec.ts; Lighthouse and `pnpm check:frozen` only in CI |
+| AC-1 to AC-10, AC-13, AC-14 | OUT_OF_PHASE_SCOPE | phases 1 to 3 and 5 |
+
+## Test files written this session
+
+- tests/unit/not-found-suggest.test.ts (new)
+- tests/e2e/not-found-window.spec.ts (new)
+
+## Lifecycle ledger
+
+| Op | Classification | Test (file:function) | Justification |
+|----|-----------------|-----------------------|----------------|
+| UPDATE | EXISTING_TEST_UPDATED | tests/e2e/subpages-axe.spec.ts:"has no axe violations on /nope at <viewport>" (midnight and daylight, 1280x800, 800x1024, 375x812) | PRD AC-11/AC-15 (upheld dispute): with default motion axe ran right after goto while the window was held at opacity 0 and opening, so it measured blended colors; AC-15's 0 violations describes the settled 404. The /nope case now first waits for data-enoent-started, the typed line detached and the window's computed opacity 1, then runs the same axe check. Intent, viewports, themes and the axe tags are unchanged; project-page cases untouched; nothing dropped. |
+| UPDATE | EXISTING_TEST_UPDATED | tests/e2e/runtime-timeline-contract.spec.ts:"/no-such-page carries no build script and no runtime hook" | PRD AC-11: the 404's head flag now reads sp-speed, so `not.toContain('sp-speed')` is false by design. Split from the shared loop: /projects/relay/ keeps the original assertions verbatim; /no-such-page now asserts status 404, no `data-build=` (and no `data-build` at all), no home runtime bundle reference, no `runtime/`, no setItem/removeItem/sessionStorage, and that it does read sp-speed. The no-build and no-runtime intent is kept and strengthened. |
+| UPDATE | EXISTING_TEST_UPDATED | tests/e2e/not-found.spec.ts:"is a plain page with one skip target, no build layer, form, mailto or tel" (and the file header) | PRD AC-11/AC-16: the 404 is no longer a bare page, so the "plain page" wording is now "page-register page" and the header points to the window spec. Every assertion (skip target, banned build-layer class names, no data-build, no form/mailto/tel, hash links only #main, 404 status, h1, Go home, title and description) is unchanged. |
+
+## Verification (code_root, run once files were final)
+
+- pnpm lint, pnpm check (0 errors), pnpm format:check: clean.
+- pnpm test: 37 files, 639 tests passed.
+- pnpm build, then pnpm test:e2e (full): 462 passed, 0 failed, 0 flaky, 0 skipped.
+- Fixes made while iterating: the fake clock is paused before navigation in the typed-line test (a real-time clock plus a later jump finished the typing early), and the scale check allows exactly 1 near the end of the opening.
+- Not tested: Cloudflare `404-page` behavior (plan Task 7 soft-failed, wrangler not installed).
+
+## Formatting Outcome
+
+- Outcome: formatted
+- Command: `npm run format -- <files>` (discovery source: package.json scripts.format; methodology.md formatter_cmd is null)
+- Files touched: tests/unit/not-found-suggest.test.ts, tests/e2e/not-found-window.spec.ts, tests/e2e/subpages-axe.spec.ts, tests/e2e/runtime-timeline-contract.spec.ts, tests/e2e/not-found.spec.ts
+- Note: scripts.format is `prettier --write .`, so the appended paths do not narrow it; exit 0, no content change outside the test pair's own files and the docs edits.
+
+## Status
+
+*Approved: 2026-11-28*
+*Status: APPROVED*

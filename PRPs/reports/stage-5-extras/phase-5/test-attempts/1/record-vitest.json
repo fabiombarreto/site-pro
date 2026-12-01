@@ -1,0 +1,20 @@
+{
+  "run_id": "478cc955-8157-44b1-89af-2fce36c106a3",
+  "attempt": 1,
+  "tier": "unit",
+  "framework": "vitest",
+  "outcome": "PASSED",
+  "duration_ms": 24626,
+  "counts": {
+    "passed": 649,
+    "failed": 0,
+    "skipped": 0,
+    "total": 649
+  },
+  "failures": [],
+  "coverage": null,
+  "artifacts": {
+    "junit_xml": "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-vitest.xml"
+  },
+  "generated_at": "2026-11-28T01:34:45.341Z"
+}

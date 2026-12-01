@@ -190,11 +190,11 @@ Current value of `tdd` in `docs/context/methodology.md`: **false**. Test-after o
 
 | # | Phase | Description | Status | Repo | Parallel | Depends | PRP Plan |
 |---|-------|-------------|--------|------|----------|---------|----------|
-| 1 | Command Palette and shortcuts | The static `<dialog>` palette with the combobox, the fuzzy matcher and every N6 command, `Ctrl/⌘ + K`, the nav `⌘K` button with its platform label, the `?` dialog, the collapsed `❯_` opening the palette, on every page | pending | - | - | - | - |
-| 2 | Scroll-spy | The nav follows the visible section on `/`, desktop and `☰` links, no layout change | pending | - | - | - | - |
-| 3 | Card → project page | `open("slug");` in the dock, the native cross-document view transition with the plain fallback, Back from the back/forward cache, the palette's `Open project` on the same path | pending | - | - | 1 | - |
-| 4 | ENOENT 404 | The `error.log` window in the page register, the path and the suggestion from the real routes, the typed line in a light build layer, the updated 404 specs | pending | - | - | 1 | - |
-| 5 | Easter eggs | B25 with the `warn` Toast and the rare `warn  Coffee level low` boot line | pending | - | - | - | - |
+| 1 | Command Palette and shortcuts | The static `<dialog>` palette with the combobox, the fuzzy matcher and every N6 command, `Ctrl/⌘ + K`, the nav `⌘K` button with its platform label, the `?` dialog, the collapsed `❯_` opening the palette, on every page | complete | - | - | - | PRPs/plans/stage-5-extras-phase-1-command-palette-and-shortcuts.plan.md |
+| 2 | Scroll-spy | The nav follows the visible section on `/`, desktop and `☰` links, no layout change | complete | - | - | - | PRPs/plans/stage-5-extras-phase-2-scroll-spy.plan.md |
+| 3 | Card → project page | `open("slug");` in the dock, the native cross-document view transition with the plain fallback, Back from the back/forward cache, the palette's `Open project` on the same path | complete | - | - | 1 | PRPs/plans/stage-5-extras-phase-3-card-project-page.plan.md |
+| 4 | ENOENT 404 | The `error.log` window in the page register, the path and the suggestion from the real routes, the typed line in a light build layer, the updated 404 specs | complete | - | - | 1 | PRPs/plans/stage-5-extras-phase-4-enoent-404.plan.md |
+| 5 | Easter eggs | B25 with the `warn` Toast and the rare `warn  Coffee level low` boot line | complete | - | - | - | PRPs/plans/stage-5-extras-phase-5-easter-eggs.plan.md |
 
 ### Phase Details
 

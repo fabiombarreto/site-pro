@@ -1,0 +1,68 @@
+# TDD initial suite — phase 1
+# Source PRD: PRPs/prds/stage-5-extras.prd.md (Acceptance Criteria)
+# Source plan: C:/repos/site-pro/PRPs/plans/stage-5-extras-phase-1-command-palette-and-shortcuts.plan.md
+# Aggregate verdict: SUITE_DRAFT_WRITTEN
+# Mode: test-after (tdd: false; test_frameworks: [vitest, playwright]); code_root: .worktrees/stage-5-extras
+# Revision input: prior_feedback DISPUTE_UPHELD_TEST_WRONG (tests/e2e/theme.spec.ts focus-ring Tab count)
+# Generated: 2026-11-27
+
+## AC outcomes
+
+| AC | Outcome | Path / mapping |
+|---|---|---|
+| AC-1 | NEW_TEST_REQUIRED | tests/e2e/palette.spec.ts (opening and closing: Ctrl+K, nav button, project page, 404, Esc / second Ctrl+K, focus return, preventDefault, backdrop); tests/e2e/palette-build.spec.ts (Esc keeps the building section building, the next Esc skips); tests/unit/shortcut-keys.test.ts (isPaletteShortcut) |
+| AC-2 | NEW_TEST_REQUIRED | tests/unit/palette-commands.test.ts (list, order, build commands only on home); tests/e2e/palette.spec.ts (list on /, /projects/relay/, /nope; Go to, Open project, Open GitHub/LinkedIn, Theme, Speed); tests/e2e/palette-build.spec.ts (Run all, Replay the build, Speed during a build) |
+| AC-3 | NEW_TEST_REQUIRED | tests/e2e/palette.spec.ts (combobox keyboard operation: wrap, aria-activedescendant, aria-selected, scrolled into view, focus in the input, Enter, click) |
+| AC-4 | NEW_TEST_REQUIRED | tests/unit/palette-match.test.ts; tests/unit/palette-commands.test.ts (first result for at most three letters, real list); tests/e2e/palette.spec.ts (rel, proj, dayl, xyz message, polite live region count) |
+| AC-5 | NEW_TEST_REQUIRED | tests/e2e/shortcuts-nav-button.spec.ts (label, accessible name, aria-keyshortcuts, 1280x800 and 375x812 next to the menu button, no layout shift, Apple label, no JavaScript); tests/unit/shortcut-keys.test.ts (isApplePlatform); tests/unit/page-navigation.test.ts (button markup, first of the actions) |
+| AC-6 | NEW_TEST_REQUIRED | tests/e2e/shortcuts-nav-button.spec.ts (? dialog, four shortcuts, Esc, Close, focus return, ? in the palette input, any page); tests/e2e/palette-build.spec.ts (Esc closing it does not skip; Shift+Esc with a dialog open runs all); tests/unit/shortcut-keys.test.ts (isShortcutsKey) |
+| AC-7 | NEW_TEST_REQUIRED + EXISTING_TEST_UPDATED | tests/e2e/palette-build.spec.ts (collapsed button named Open command palette, in the role="group", no expand action, opens the palette, Esc returns focus to it); tests/e2e/controls-done-replay.spec.ts updated (see ledger) |
+| AC-8 | OUT_OF_PHASE_SCOPE | (deferred to phase 2) |
+| AC-9 | OUT_OF_PHASE_SCOPE | (deferred to phase 3; the palette's Open project is a plain navigation until then, covered under AC-2) |
+| AC-10 | OUT_OF_PHASE_SCOPE | (deferred to phase 3) |
+| AC-11 | OUT_OF_PHASE_SCOPE | (deferred to phase 4) |
+| AC-12 | OUT_OF_PHASE_SCOPE | (deferred to phase 4) |
+| AC-13 | OUT_OF_PHASE_SCOPE | (deferred to phase 5) |
+| AC-14 | OUT_OF_PHASE_SCOPE | (deferred to phase 5) |
+| AC-15 (palette and shortcuts parts) | NEW_TEST_REQUIRED | tests/e2e/palette-axe.spec.ts (axe with the palette empty, filtering, no results and the shortcuts dialog, both themes, 1280x800 and 375x812; tokens via computed styles; no layout shift, no moved page box, no horizontal overflow). The 404 part of AC-15 belongs to phase 4 |
+| AC-16 (palette parts) | EXISTING_TEST_COVERS | tests/unit/check-frozen-runtime.test.ts and `pnpm check:frozen` (frozen runtime); tests/unit/runtime-budget.test.ts, tests/unit/quality-gates.test.ts, tests/e2e/quality-gates.spec.ts, tests/e2e/css-budget.spec.ts and `pnpm check:budgets` (budgets); the two stale specs were updated (ledger). Lighthouse is measured only by the CI lighthouse job |
+
+## Test files written this session
+
+- tests/unit/palette-match.test.ts
+- tests/unit/palette-commands.test.ts
+- tests/unit/shortcut-keys.test.ts
+- tests/e2e/palette.spec.ts
+- tests/e2e/palette-build.spec.ts
+- tests/e2e/shortcuts-nav-button.spec.ts
+- tests/e2e/palette-axe.spec.ts
+- tests/e2e/support/palette.ts (shared helpers, no tests)
+
+(All under .worktrees/stage-5-extras/.)
+
+## Lifecycle ledger
+
+| Op | Classification | Test (file:function) | Justification |
+|----|-----------------|-----------------------|----------------|
+| UPDATE | EXISTING_TEST_UPDATED | tests/e2e/theme.spec.ts:'rings the focused toggle with a 2px solid accent outline offset 2px' | Driving AC-5 (and the upheld dispute): the nav Ctrl K button is now the first child of .sp-nav-actions, right after Contact, so the theme toggle is one Tab stop later. The test now Tabs to Contact, asserts the Command palette (Ctrl K) button is focused, then Tabs once more to the toggle; the 2px solid accent outline, offset 2px and color assertions are unchanged. |
+| UPDATE | EXISTING_TEST_UPDATED | tests/e2e/controls-done-replay.spec.ts:'a finished 1x build shows the complete state with Replay, collapses after about 4 s, opens the palette from the collapsed button and fills the footer without moving anything' | Driving AC-7: the collapsed dock button is now `palette`, named `Open command palette`, and opens the palette; reopen() and the expand action were removed. The shown-actions and name assertions now expect the new action, the click opens #command-palette and the dock stays collapsed. Every other assertion (done text, Replay, footer summary and unchanged boxes, collapse timing, footer kept) is preserved. The "reopens the done state" assertions were dropped because that behavior is intentionally gone (PRD AC-7: no control that only reopens the done state). |
+| UPDATE | EXISTING_TEST_UPDATED | tests/unit/page-navigation.test.ts:'has no command palette button, handlers, replay or contact form' (now 'has no inline handlers, replay or contact form', plus the new 'opens the command palette from a named button that is the first of the actions') | Driving AC-5: the nav now carries the palette button, so the assertions that the nav has no `⌘`, `palette` or `kbd` are obsolete. The still-live assertions (no inline on* handlers, no Replay, no mailto/tel/form/email) are kept unchanged; a new test asserts the button's markup, name, aria-keyshortcuts and that it precedes the theme toggle. |
+| (no DELETE this session) | — | — | — |
+
+## Execution record (code_root, built from the working tree)
+
+- pnpm test: 34 files, 579 tests passed (before the last test-only edits; later runs of the new e2e specs were green).
+- Playwright: full pnpm test:e2e run 413 passed and 3 failed; the 3 were test-side defects in shortcuts-nav-button.spec.ts (the key label is generated content, not text) and were fixed; the three affected specs (shortcuts-nav-button, palette, palette-axe) then passed 110 of 110 with --repeat-each=2. palette.spec.ts focus-return assertion polls because the browser's focus fixup after a close is asynchronous.
+- pnpm lint, pnpm check, pnpm format:check, pnpm check:tokens, pnpm check:frozen, pnpm check:budgets, pnpm check:privacy: all passed.
+
+## Formatting Outcome
+
+- Outcome: formatted
+- Command: `npm run format -- <files>` (discovery source: package.json scripts.format; methodology.md formatter_cmd is null)
+- Files touched: tests/unit/palette-match.test.ts, tests/unit/palette-commands.test.ts, tests/unit/shortcut-keys.test.ts, tests/e2e/palette.spec.ts, tests/e2e/palette-build.spec.ts, tests/e2e/shortcuts-nav-button.spec.ts, tests/e2e/palette-axe.spec.ts, tests/e2e/support/palette.ts, tests/e2e/theme.spec.ts, tests/e2e/controls-done-replay.spec.ts, tests/unit/page-navigation.test.ts
+- Note: scripts.format is `prettier --write .`, so the appended paths do not narrow it; exit 0, and no production file content changed (unstaged content diff limited to the three ledger-updated test files).
+
+## Status
+
+*Approved: 2026-11-27*
+*Status: APPROVED*

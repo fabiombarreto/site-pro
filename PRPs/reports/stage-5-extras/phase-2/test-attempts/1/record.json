@@ -1,0 +1,74 @@
+{
+  "run_id": "09cc1adb-dbec-464d-b278-7a5c7f08aeaa",
+  "attempt": 1,
+  "tier": null,
+  "framework": "vitest+playwright",
+  "outcome": "PASSED",
+  "duration_ms": 837100,
+  "counts": {
+    "passed": 1010,
+    "failed": 0,
+    "skipped": 0,
+    "total": 1010
+  },
+  "failures": [],
+  "coverage": null,
+  "artifacts": {
+    "junit_xml": [
+      "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-vitest.xml",
+      "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-playwright.xml"
+    ],
+    "stdout_logs": [
+      "build-stdout.log",
+      "stdout-vitest.log",
+      "stdout-e2e.log"
+    ]
+  },
+  "components": [
+    {
+      "run_id": "09cc1adb-dbec-464d-b278-7a5c7f08aeaa",
+      "attempt": 1,
+      "tier": "unit",
+      "framework": "vitest",
+      "outcome": "PASSED",
+      "duration_ms": 26923,
+      "counts": {
+        "passed": 583,
+        "failed": 0,
+        "skipped": 0,
+        "total": 583
+      },
+      "failures": [],
+      "coverage": null,
+      "artifacts": {
+        "junit_xml": "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-vitest.xml"
+      },
+      "generated_at": "2026-11-27T22:23:49.176Z"
+    },
+    {
+      "run_id": "09cc1adb-dbec-464d-b278-7a5c7f08aeaa",
+      "attempt": 1,
+      "tier": "e2e",
+      "framework": "playwright",
+      "outcome": "PASSED",
+      "duration_ms": 810177,
+      "counts": {
+        "passed": 427,
+        "failed": 0,
+        "skipped": 0,
+        "total": 427
+      },
+      "failures": [],
+      "coverage": null,
+      "artifacts": {
+        "junit_xml": "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-playwright.xml"
+      },
+      "generated_at": "2026-11-27T22:23:49.332Z"
+    }
+  ],
+  "checks": {
+    "pnpm check": "pass",
+    "pnpm build": "pass"
+  },
+  "generated_at": "2026-11-27T22:23:58.050Z"
+}

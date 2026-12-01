@@ -1,0 +1,67 @@
+# TDD initial suite — phase 3
+# Source PRD: PRPs/prds/stage-5-extras.prd.md (Acceptance Criteria)
+# Source plan: C:/repos/site-pro/PRPs/plans/completed/stage-5-extras-phase-3-card-project-page.plan.md
+# Mode: test-after (tdd: false; test_frameworks: [vitest, playwright])
+# Aggregate verdict: SUITE_DRAFT_WRITTEN
+# Generated: 2026-11-27
+# Test files live in the feature worktree C:/repos/site-pro/.worktrees/stage-5-extras (paths below are relative to it).
+
+## AC outcomes
+
+| AC | Outcome | Path / mapping |
+|---|---|---|
+| AC-9 (plan AC-A1) typed open("slug"); at 12 ms per character, then navigate | NEW_TEST_REQUIRED | tests/e2e/card-project-page.spec.ts (types open("relay"); ... within 350 ms; a longer slug in step), tests/unit/card-project-page.test.ts (openCallDuration, openCallChars, buildStrings.openCall) |
+| AC-9 (plan AC-A2) saved infinity, reduced motion, Ctrl/Shift/middle click, no JavaScript keep the plain link | NEW_TEST_REQUIRED | tests/e2e/card-project-page.spec.ts (Ctrl, Shift and middle click; saved infinity; reduced motion; without JavaScript), tests/unit/card-project-page.test.ts (isPlainPrimaryClick incl. metaKey and altKey, which are covered at unit level only) |
+| AC-9 (plan AC-A3) cross-document view transition, names on the clicked card only, about 300 ms token, none under reduced motion | NEW_TEST_REQUIRED | tests/e2e/card-project-page.spec.ts (pageswap record: transition runs, only the clicked card's cover and title named, header names and 300 ms token on the destination; reduced motion: no transition, no names), tests/unit/card-project-page.test.ts (page-transition.css contract, project-path) |
+| AC-9 (plan AC-A4) palette Open project takes the card path on `/`, navigates directly elsewhere | NEW_TEST_REQUIRED | tests/e2e/card-project-page.spec.ts (Open project in the palette: building page and project page) |
+| AC-9 existing: real click on a just-created card reaches /projects/relay | EXISTING_TEST_UPDATED | tests/e2e/behavior-gaps.spec.ts "AC-11: with the Projects window open and the relay card created, ..." (see ledger) |
+| AC-10 (plan AC-A5) Back from the back/forward cache | NEW_TEST_REQUIRED | tests/e2e/card-project-page-bfcache.spec.ts (see the bfcache note below), tests/unit/card-project-page.test.ts (no unload, beforeunload or no-store in src or deploy config) |
+| AC-16 (plan AC-A6) budgets, Lighthouse, frozen runtime | EXISTING_TEST_COVERS | tests/unit/runtime-budget.test.ts, tests/unit/quality-gates.test.ts, tests/unit/check-frozen-runtime.test.ts, tests/e2e/css-budget.spec.ts, tests/e2e/quality-gates.spec.ts; Lighthouse medians and `pnpm check:frozen` only in CI |
+| AC-1 to AC-8, AC-11 to AC-15 | OUT_OF_PHASE_SCOPE | phases 1, 2, 4 and 5 |
+
+## Test files written this session
+
+- tests/unit/card-project-page.test.ts (new)
+- tests/e2e/card-project-page.spec.ts (new)
+- tests/e2e/card-project-page-bfcache.spec.ts (new)
+- tests/e2e/support/card-path.ts (new helper)
+
+## Back/forward cache note (AC-10)
+
+Playwright's Chromium (Chrome 156 headless shell, Windows) never restored a page from the back/forward cache in
+diagnostics run this session: not with `--disable-back-forward-cache` dropped via `ignoreDefaultArgs`, not with
+`--enable-features=BackForwardCache`, not with a click or a `goto` navigation (notRestoredReasons: "masked"); the
+new-headless channel and headed mode could not be launched. The persisted restore therefore could not be exercised
+here. card-project-page-bfcache.spec.ts covers AC-10 two ways: (1) a real Back that asserts the full restore
+(`pageshow` persisted true, same document, same scroll, no rebuild, dock as before, card click works) whenever the
+browser persists the page, and otherwise asserts the reload observables and records the annotation
+`bfcache-not-restored`; in this run it took the reload branch; (2) the page's own restore code driven by a
+`pageshow` event with `persisted: true` on the live page caught mid-typing, which asserts the dock restored, the
+inline names cleared, the typing not resumed, nothing rebuilt and the card click working again. The persisted
+branch of (1) is unverified in this environment. The launch option lives in the spec (`test.use`), not in
+playwright.config.ts. Browsers without cross-document view transitions are not exercised (the same plain
+navigation is asserted by the instant-path cases).
+
+## Lifecycle ledger
+
+| Op | Classification | Test (file:function) | Justification |
+|----|-----------------|-----------------------|----------------|
+| UPDATE | EXISTING_TEST_UPDATED | tests/e2e/behavior-gaps.spec.ts:"AC-11: with the Projects window open and the relay card created, a real click on the card title navigates to /projects/relay" | PRD AC-9: a plain card click now types open("relay"); on the runtime clock (168 ms) before navigating, and this spec runs on a paused clock, so the old Promise.all(waitForURL, click) timed out. The click now starts the wait, asserts the page is still on `/`, runs the clock 400 ms, and then asserts /projects/relay. Intent and every other assertion (title, href, link hit, window state, fx states) are unchanged; nothing dropped. |
+
+## Verification (code_root, run once files were final)
+
+- pnpm lint, pnpm check, pnpm format:check: clean.
+- pnpm test: 36 files, 611 tests passed.
+- pnpm build, then pnpm test:e2e (full): 438 passed, 0 failed, 0 skipped.
+
+## Formatting Outcome
+
+- Outcome: formatted
+- Command: `npm run format -- <files>` (discovery source: package.json scripts.format; methodology.md formatter_cmd is null)
+- Files touched: tests/e2e/card-project-page-bfcache.spec.ts, tests/e2e/card-project-page.spec.ts, tests/e2e/support/card-path.ts, tests/unit/card-project-page.test.ts, tests/e2e/behavior-gaps.spec.ts
+- Note: scripts.format is `prettier --write .`, so the appended paths do not narrow it; exit 0, no content change outside the test pair's own files and the docs-sync edits.
+
+## Status
+
+*Approved: 2026-11-27*
+*Status: APPROVED*

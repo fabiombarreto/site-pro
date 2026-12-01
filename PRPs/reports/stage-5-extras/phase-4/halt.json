@@ -1,0 +1,37 @@
+{
+  "outcome": "DISPUTE_UPHELD_TEST_WRONG",
+  "dispute_payload": {
+    "disputed_tests": [
+      "tests/e2e/subpages-axe.spec.ts:25-37"
+    ],
+    "prd_refs": [
+      "PRPs/prds/stage-5-extras.prd.md:85",
+      "PRPs/prds/stage-5-extras.prd.md:89"
+    ],
+    "claim": "The /nope axe case runs axe right after goto with default motion, while AC-11 holds the window at opacity 0 until the aria-hidden line has typed and then opens it with opacity and transform; axe reports color-contrast on .sp-btn-primary > span at 1.04 at load and 3.83 at 150 ms, and 0 from about 350 ms on and under reduced motion.",
+    "proposed_resolution": "The test pair runs axe on /nope after the AC-11 opening has finished (wait for .sp-enoent-cmd detached and .sp-enoent-window opacity 1, or emulate reduced motion)."
+  },
+  "arbitration_verdict": {
+    "verdict": "DISPUTE_UPHELD_TEST_WRONG",
+    "jsonl": "PRPs/plans/stage-5-extras-phase-4-enoent-404.code-review.jsonl",
+    "line": 1,
+    "reason": "AC-15 0 axe violations describes the settled 404; sampling axe during the AC-11 mandated hide-then-open fade measures blended colors; the settled page passes; the project axe specs already handle transient states in the test"
+  },
+  "attempt_history": [
+    {
+      "attempt": 1,
+      "verdict": "TEST_CONTRACT_DISPUTE",
+      "review": "DISPUTE_UPHELD_TEST_WRONG"
+    }
+  ],
+  "dispute_history": [
+    {
+      "attempt": 1,
+      "disputed_tests": [
+        "tests/e2e/subpages-axe.spec.ts:25-37"
+      ],
+      "arbitration": "DISPUTE_UPHELD_TEST_WRONG"
+    }
+  ],
+  "actionable_recommendation": "Route the dispute to the shipped test pair: run /relay-write-test <plan_path> with the halt.json dispute_evidence as the correction input, then /relay-test-write-review <plan_path> to re-approve the suite, then re-run /relay-implement <plan_path>."
+}

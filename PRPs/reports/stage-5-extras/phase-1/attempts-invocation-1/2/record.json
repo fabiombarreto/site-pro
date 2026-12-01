@@ -1,0 +1,38 @@
+{
+  "attempt": 2,
+  "verdict": "TEST_CONTRACT_DISPUTE",
+  "files_changed": [
+    "src/components/build/CommandDock.ts",
+    "src/components/page/CommandPalette.css",
+    "src/components/page/CommandPalette.tsx",
+    "src/components/page/NavBar.css",
+    "src/components/page/NavBar.tsx",
+    "src/components/page/ShortcutsDialog.tsx",
+    "src/layouts/Base.astro",
+    "src/layouts/Dialogs.astro",
+    "src/runtime/layer.ts",
+    "src/scripts/palette-events.ts",
+    "src/scripts/palette-match.ts",
+    "src/scripts/palette.ts",
+    "src/scripts/platform.ts",
+    "src/scripts/shortcut-keys.ts",
+    "src/scripts/shortcuts.ts",
+    "src/scripts/theme-toggle.ts",
+    "src/sections/palette-commands.ts",
+    "src/strings.ts"
+  ],
+  "dispute_evidence": {
+    "disputed_tests": [
+      "tests/e2e/theme.spec.ts:126-143"
+    ],
+    "prd_refs": [
+      "PRPs/prds/stage-5-extras.prd.md:79",
+      "docs/domain/areas/navigation.md:9",
+      "docs/domain/areas/navigation.md:12"
+    ],
+    "claim": "The test presses Tab 6 times to Contact and once more expecting the theme toggle, hard-coding a nav with no palette button between Contact and the toggle; AC-5 and N1 (name, links, ⌘K, theme toggle, GitHub) and N4 (button at every width) put the ⌘K button right after Contact, so no production change satisfies both.",
+    "proposed_resolution": "The test pair amends tests/e2e/theme.spec.ts:126-143 to include the Command palette tab stop (8 Tabs to the toggle) or focuses the toggle directly; production code keeps the N1 order."
+  },
+  "base_commit": "eaee374149d51e622a1db42592d3783a2f9ebaa1",
+  "note": "no files edited this attempt"
+}

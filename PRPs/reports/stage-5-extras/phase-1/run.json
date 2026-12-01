@@ -1,0 +1,30 @@
+{
+  "run_id": "0b03384e-10c9-4900-9d4c-07338ed6f368",
+  "feature": "stage-5-extras",
+  "started_at": "2026-11-27T21:48:06.203Z",
+  "ended_at": "2026-11-27T21:51:40.293Z",
+  "elapsed_ms": 214090,
+  "max_test_retries": 3,
+  "max_test_minutes": 30,
+  "attempts": [
+    {
+      "n": 1,
+      "verdict": "GREEN",
+      "record": "phase-1/test-attempts/1/record.json"
+    }
+  ],
+  "outcome": "GREEN",
+  "phase": 1,
+  "time_breakdown": {
+    "attempt_1_suite_ms": 175000
+  },
+  "tdd_mode": false,
+  "secrets_redacted": {
+    "count": 0,
+    "categories": {
+      "env_names": 0,
+      "url_values": 0,
+      "regex_matches": 0
+    }
+  }
+}

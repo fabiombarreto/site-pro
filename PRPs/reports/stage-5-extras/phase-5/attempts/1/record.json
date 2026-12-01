@@ -1,0 +1,20 @@
+{
+  "attempt": 1,
+  "verdict": "IMPLEMENTATION_COMPLETE",
+  "files_changed": [
+    "src/components/build/BootTerminal.ts",
+    "src/components/build/BuildWindow.ts",
+    "src/components/build/Toast.ts",
+    "src/runtime/layer-timing.ts",
+    "src/runtime/layer.ts",
+    "src/strings.ts",
+    "src/styles/build-layer.css"
+  ],
+  "validation": {
+    "level_1": "PASS",
+    "level_2": "PASS",
+    "level_3": "PASS"
+  },
+  "validation_note": "budgets JS 19.3/90, runtime 14.1/18, critical 15.0/20, CSS 8.1/25 KB gzip; privacy; frozen; diff greps pass; e2e first run 461 passed 1 failed on net::ERR_NO_BUFFER_SPACE (Windows socket infra) in controls-done-replay.spec.ts, 4/4 on rerun; Task 6 two plan check timings unworkable as written (fold transform at 1000 ms, Replay sample after the boot is gone), behavior verified by offsetHeight/scrollHeight and earlier samples; Lighthouse did not run (chrome-launcher spawn UNKNOWN)",
+  "base_commit": "210ecfef5d24eb1a152e0343ef418182d8ce243b"
+}

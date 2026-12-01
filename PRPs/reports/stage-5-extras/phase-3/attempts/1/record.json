@@ -1,0 +1,28 @@
+{
+  "attempt": 1,
+  "verdict": "IMPLEMENTATION_COMPLETE",
+  "files_changed": [
+    "src/components/build/CommandDock.ts",
+    "src/pages/index.astro",
+    "src/pages/projects/[slug].astro",
+    "src/runtime/layer-timing.ts",
+    "src/runtime/layer.ts",
+    "src/scripts/card-transition.ts",
+    "src/scripts/palette.ts",
+    "src/scripts/project-path.ts",
+    "src/strings.ts",
+    "src/styles/page-transition.css",
+    "src/styles/tokens.css"
+  ],
+  "validation": {
+    "level_1": "PASS",
+    "level_2": "PASS",
+    "level_3": "PASS"
+  },
+  "validation_note": "vitest 583; build; budgets JS 17.6/90, runtime 13.7/18, critical 14.6/20, CSS 8.1/25 KB gzip; privacy; frozen; bfcache blocker grep; e2e 426 passed with the named stale behavior-gaps AC-11 card-click spec excluded",
+  "deviations": [
+    "onAllDone still calls footer.setSummary while leaving; only dock writes and armUi are guarded",
+    "a second card click during leaving is prevented"
+  ],
+  "base_commit": "6f6b20bff313d086444174ca98596a65811c1ae9"
+}

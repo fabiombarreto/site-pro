@@ -1,0 +1,52 @@
+# TDD initial suite — phase 5
+# Source PRD: PRPs/prds/stage-5-extras.prd.md (Acceptance Criteria)
+# Source plan: C:/repos/site-pro/PRPs/plans/completed/stage-5-extras-phase-5-easter-eggs.plan.md
+# Mode: test-after (tdd: false; test_frameworks: [vitest, playwright])
+# Aggregate verdict: SUITE_DRAFT_WRITTEN
+# Generated: 2026-11-27
+# Test files live in the feature worktree C:/repos/site-pro/.worktrees/stage-5-extras (paths below are relative to it).
+# This replaces phase 4's APPROVED manifest, archived at PRPs/reports/stage-5-extras/phase-4/test-suite.diff.
+
+## AC outcomes
+
+| AC | Outcome | Path / mapping |
+|---|---|---|
+| AC-13 (plan AC-A1) first dot closes the window: one skip within a frame, warn Toast above the dock in the aria-hidden layer, gone after about 2.5 s | NEW_TEST_REQUIRED | tests/e2e/window-close-toast.spec.ts (first-dot click; Toast lifetime; no focusable or un-hidden layer element and Tab never lands on dot or Toast; axe with the Toast settled); tests/unit/runtime-layer-timing.test.ts (toast opacity, TOAST_MS 2500) |
+| AC-13 (plan AC-A2) dot never focusable, other two dots inert, no dots and tap still skips at 375x812 | NEW_TEST_REQUIRED | tests/e2e/window-close-toast.spec.ts (dot focus and cursor; dots 2 and 3 show no Toast; 375x812 compact bar) |
+| AC-14 (plan AC-A3) Coffee warn line with Initializing, before Opening, headline by 2.0 s, final by 3.2 s | NEW_TEST_REQUIRED | tests/e2e/coffee-boot.spec.ts (placement and box size; 2.0 s; 3.2 s); tests/unit/runtime-layer-timing.test.ts (bootLogCount with extra) |
+| AC-14 (plan AC-A4) never at >= 0.05, Replay, Play build, reduced motion, saved infinity; selection function | NEW_TEST_REQUIRED | tests/e2e/coffee-boot.spec.ts (rolls 0.05, 0.5, 0.9999; Replay; Play build; reduced motion; saved infinity); tests/unit/runtime-layer-timing.test.ts (coffeeSelected, COFFEE_ODDS) |
+| AC-16 (plan AC-A5, AC-A6) budgets, frozen check, every existing spec passes, closing gates | EXISTING_TEST_COVERS | tests/unit/runtime-budget.test.ts, tests/unit/quality-gates.test.ts, tests/unit/check-frozen-runtime.test.ts, tests/e2e/quality-gates.spec.ts, tests/e2e/css-budget.spec.ts, tests/e2e/axe-build-matrix.spec.ts (gates run as pnpm check:budgets, pnpm check:frozen, CI lighthouse job) |
+| AC-1..AC-12, AC-15 | OUT_OF_PHASE_SCOPE | delivered by phases 1 to 4 |
+
+## Test files written this session
+
+- tests/e2e/window-close-toast.spec.ts (new, 8 tests)
+- tests/e2e/coffee-boot.spec.ts (new, 10 tests)
+- tests/e2e/support/coffee.ts (new shared helper: stubRandom, COFFEE_ROLL 0.01, NO_COFFEE_ROLL 0.5, bootLogs, bootBox)
+- tests/unit/runtime-layer-timing.test.ts (extended with coffee selection, boot logs with an extra line, toast opacity; existing tests untouched)
+
+Existing boot specs: audited, none depends on the boot log content in a way a Coffee roll breaks (build-layer-show.spec.ts and section-dock-logs.spec.ts use toContain on the Initializing and Opening lines; no test counts .sp-log or compares boot text exactly). The shared Math.random stub was therefore applied to no existing spec, and no EXISTING_TEST_UPDATED entry is needed.
+
+Run result (code_root, after pnpm build): pnpm test 649 passed; pnpm test:e2e 480 passed, 0 failed; pnpm check, tsc, eslint, prettier clean on the new files.
+
+## Docs pair hand-off (writer does not edit docs/)
+
+docs/context/testing.md, Stage 5 mapping row "AC-13, AC-14 Easter eggs" (currently "authored by the test pair after this sync") should become: AC-13 `tests/e2e/window-close-toast.spec.ts`, `tests/unit/runtime-layer-timing.test.ts`; AC-14 `tests/e2e/coffee-boot.spec.ts`, `tests/e2e/support/coffee.ts`, `tests/unit/runtime-layer-timing.test.ts`.
+
+## Lifecycle ledger
+
+| Op | Classification | Test (file:function) | Justification |
+|----|-----------------|-----------------------|----------------|
+| (none — no update/delete this session) | — | — | — |
+
+## Formatting Outcome
+
+- Outcome: formatted
+- Command: `npm run format -- <files>` (discovery source: package.json scripts.format; methodology.md formatter_cmd is null)
+- Files touched: tests/e2e/window-close-toast.spec.ts, tests/e2e/coffee-boot.spec.ts, tests/e2e/support/coffee.ts, tests/unit/runtime-layer-timing.test.ts
+- Note: scripts.format is `prettier --write .`, so the appended paths do not narrow it; exit 0, no content change outside the test pair's own files and the docs-sync edits.
+
+## Status
+
+*Approved: 2026-11-28*
+*Status: APPROVED*

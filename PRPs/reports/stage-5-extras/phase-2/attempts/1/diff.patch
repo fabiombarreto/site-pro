@@ -1,0 +1,104 @@
+diff --git a/src/components/page/NavBar.css b/src/components/page/NavBar.css
+index a71f951..4c67467 100644
+--- a/src/components/page/NavBar.css
++++ b/src/components/page/NavBar.css
+@@ -53,7 +53,7 @@
+   color: var(--fg);
+ }
+ 
+-.sp-nav-link.is-active::after {
++.sp-nav-link::after {
+   content: '';
+   position: absolute;
+   left: var(--space-3);
+@@ -62,6 +62,13 @@
+   height: 2px;
+   border-radius: 2px;
+   background: var(--accent);
++  transform: scaleX(0);
++  transform-origin: left;
++  transition: transform 150ms;
++}
++
++.sp-nav-link.is-active::after {
++  transform: scaleX(1);
+ }
+ 
+ .sp-nav-actions {
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index 75bcd3e..cd96b4d 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -47,5 +47,6 @@ const description = profile.subtitle;
+   </div>
+   <script>
+     import '../runtime/main';
++    import '../scripts/scroll-spy';
+   </script>
+ </Base>
+diff --git a/src/scripts/scroll-spy.ts b/src/scripts/scroll-spy.ts
+new file mode 100644
+index 0000000..ddfc8f2
+--- /dev/null
++++ b/src/scripts/scroll-spy.ts
+@@ -0,0 +1,60 @@
++const links = Array.from(
++  document.querySelectorAll<HTMLAnchorElement>(
++    '.sp-nav-links a[href^="#"], #mobile-menu a[href^="#"]',
++  ),
++);
++
++const idOf = (link: HTMLAnchorElement): string =>
++  (link.getAttribute('href') ?? '').slice(1);
++
++const order: string[] = [];
++for (const link of links) {
++  const id = idOf(link);
++  if (id && !order.includes(id)) order.push(id);
++}
++
++const sections = new Map<string, Element>();
++for (const id of order) {
++  const el = document.getElementById(id);
++  if (el) sections.set(id, el);
++}
++
++if (links.length > 0 && sections.size > 0) {
++  const crossing = new Set<string>();
++
++  const apply = (activeId: string | null): void => {
++    for (const link of links) {
++      const isActive = activeId !== null && idOf(link) === activeId;
++      if (link.classList.contains('is-active') !== isActive) {
++        link.classList.toggle('is-active', isActive);
++      }
++      if (isActive) {
++        if (link.getAttribute('aria-current') !== 'true') {
++          link.setAttribute('aria-current', 'true');
++        }
++      } else if (link.hasAttribute('aria-current')) {
++        link.removeAttribute('aria-current');
++      }
++    }
++  };
++
++  const observer = new IntersectionObserver(
++    (entries) => {
++      for (const entry of entries) {
++        const id = entry.target.id;
++        if (entry.isIntersecting) crossing.add(id);
++        else crossing.delete(id);
++      }
++      let activeId: string | null = null;
++      for (const id of order) {
++        if (crossing.has(id)) activeId = id;
++      }
++      apply(activeId);
++    },
++    { rootMargin: '-50% 0px -50% 0px', threshold: 0 },
++  );
++
++  const hero = document.getElementById('top');
++  if (hero) observer.observe(hero);
++  for (const el of sections.values()) observer.observe(el);
++}

@@ -1,0 +1,24 @@
+{
+  "run_id": "09cc1adb-dbec-464d-b278-7a5c7f08aeaa",
+  "reviewed_at": "2026-11-27T22:24:48.091Z",
+  "base_branch": "main",
+  "verdict": "APPROVED",
+  "analyzed_files": 12,
+  "concerns": [],
+  "notes": [
+    {
+      "type": "scan_path",
+      "path": "pathspec"
+    },
+    {
+      "type": "untracked_test_files",
+      "files": [
+        "tests/e2e/scroll-spy.spec.ts",
+        "tests/unit/scroll-spy-contract.test.ts"
+      ]
+    },
+    "coverage baseline unavailable (no PRPs/reports/coverage-baseline.json); weakening detection limited to structural checks",
+    "phase 2 manifest APPROVED with create-only ledger; phase 1 manifest APPROVED with three EXISTING_TEST_UPDATED rows treated as authorization",
+    "no net-negative test removals, no added skip markers, and no deleted test files in the working tree vs main"
+  ]
+}

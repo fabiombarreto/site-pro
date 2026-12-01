@@ -1,0 +1,15 @@
+{
+  "run_id": "478cc955-8157-44b1-89af-2fce36c106a3",
+  "reviewed_at": "2026-11-28T01:35:45.999Z",
+  "base_branch": "main",
+  "verdict": "APPROVED",
+  "analyzed_files": 25,
+  "concerns": [],
+  "notes": [
+    "scan path: pathspec",
+    "untracked (new) test files, named not diffed: tests/e2e/coffee-boot.spec.ts, tests/e2e/support/coffee.ts, tests/e2e/window-close-toast.spec.ts",
+    "coverage baseline unavailable (no PRPs/reports/coverage-baseline.json); weakening detection limited to structural checks",
+    "no deleted test files, no new skip, fixme or trivial-assertion markers",
+    "accepted removals: controls-done-replay, page-navigation (phase 1 ledger); not-found, runtime-timeline-contract (phase 4 ledger); each replaced with equal or stronger tests"
+  ]
+}

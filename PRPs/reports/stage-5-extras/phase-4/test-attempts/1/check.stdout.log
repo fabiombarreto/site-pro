@@ -1,0 +1,10 @@
+$ astro check
+[2m21:44:41[22m [34m[content][39m Syncing content
+[2m21:44:41[22m [34m[content][39m Synced content
+[2m21:44:41[22m [34m[types][39m Generated [2m1.56s[22m
+[2m21:44:41[22m [34m[check][39m Getting diagnostics for Astro files in C:\repos\site-pro\.worktrees\stage-5-extras...
+Result (205 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+

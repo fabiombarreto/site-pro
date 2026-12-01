@@ -1,0 +1,66 @@
+# TDD initial suite — phase 2
+# Source PRD: PRPs/prds/stage-5-extras.prd.md (Acceptance Criteria)
+# Source plan: C:/repos/site-pro/PRPs/plans/completed/stage-5-extras-phase-2-scroll-spy.plan.md
+# Aggregate verdict: SUITE_DRAFT_WRITTEN
+# Mode: test-after (tdd: false; test_frameworks: [vitest, playwright]); code_root: .worktrees/stage-5-extras
+# Phase 1's APPROVED manifest is archived at PRPs/reports/stage-5-extras/phase-1/test-suite.diff
+# Generated: 2026-11-27
+
+## AC outcomes
+
+| AC | Outcome | Path / mapping |
+|---|---|---|
+| AC-1 to AC-7 | OUT_OF_PHASE_SCOPE | (delivered and covered in phase 1) |
+| AC-8 | NEW_TEST_REQUIRED | tests/e2e/scroll-spy.spec.ts (one active link, desktop and menu, per section at the middle line and none at the hero: at saved infinity, during a 1x build under the fake clock, under reduced motion; menu link marked at 375x812; underline only under the active link; nav boxes, link styles and document height equal while the active link changes; no scroll, focus or hash change by the spy; JavaScript disabled leaves no link active on /; project page loads no scroll-spy bundle and its nav markup is unchanged while scrolling); tests/unit/scroll-spy-contract.test.ts (every is-active rule in NavBar.css sets only color or transform, the underline always present and collapsed, the script imported by src/pages/index.astro only) |
+| AC-9 | OUT_OF_PHASE_SCOPE | (deferred to phase 3) |
+| AC-10 | OUT_OF_PHASE_SCOPE | (deferred to phase 3) |
+| AC-11 | OUT_OF_PHASE_SCOPE | (deferred to phase 4) |
+| AC-12 | OUT_OF_PHASE_SCOPE | (deferred to phase 4) |
+| AC-13 | OUT_OF_PHASE_SCOPE | (deferred to phase 5) |
+| AC-14 | OUT_OF_PHASE_SCOPE | (deferred to phase 5) |
+| AC-15 | OUT_OF_PHASE_SCOPE | (palette and shortcuts parts done in phase 1; the 404 part is phase 4; the existing axe and layout specs that scan the nav stay green, see AC-16) |
+| AC-16 (scroll-spy parts) | EXISTING_TEST_COVERS | tests/unit/check-frozen-runtime.test.ts and `pnpm check:frozen` (frozen runtime); tests/unit/runtime-budget.test.ts, tests/unit/quality-gates.test.ts, tests/e2e/quality-gates.spec.ts, tests/e2e/css-budget.spec.ts and `pnpm check:budgets` (budgets); every Stage 2-5 spec passes unchanged, including the plan's near-misses tests/unit/page-navigation.test.ts, tests/unit/page-styles.test.ts, tests/e2e/palette-axe.spec.ts (nav box and document height), tests/e2e/effects-axe.spec.ts and tests/e2e/axe-build-matrix.spec.ts (scan after scrolling to Projects). Lighthouse is measured only by the CI lighthouse job |
+
+Discrepancy surfaced, not fixed: PRD AC-8 says project pages keep their static `Projects` state, but no page passes `active` to NavBar today. The suite asserts what exists (the project page loads no scroll-spy and its nav links carry no is-active or aria-current and stay unchanged); the owner decides whether to add the static state.
+
+## Test files written this session
+
+- tests/e2e/scroll-spy.spec.ts
+- tests/unit/scroll-spy-contract.test.ts
+
+(All under .worktrees/stage-5-extras/.)
+
+## Lifecycle ledger
+
+| Op | Classification | Test (file:function) | Justification |
+|----|-----------------|-----------------------|----------------|
+| (none — no update/delete this session) | — | — | — |
+
+No near-miss spec failed against the implementation, so none was updated.
+
+## Execution record (code_root, built from the working tree)
+
+- pnpm build: exit 0 (6 pages).
+- pnpm test: 35 files, 583 tests passed.
+- pnpm exec playwright test tests/e2e/scroll-spy.spec.ts: 11 of 11 passed; with --repeat-each=3, 33 of 33 passed.
+- pnpm test:e2e (full): 427 passed, 0 failed.
+- eslint on the new files, pnpm check:tokens, pnpm format:check: passed.
+
+## Formatting Outcome
+
+- Outcome: formatted
+- Command: `pnpm exec prettier --write <files>`
+- Files touched: tests/e2e/scroll-spy.spec.ts, tests/unit/scroll-spy-contract.test.ts
+- Note: no production file touched.
+
+## Formatting Outcome
+
+- Outcome: formatted
+- Command: `npm run format -- tests/e2e/scroll-spy.spec.ts tests/unit/scroll-spy-contract.test.ts` (discovery source: package.json scripts.format; methodology.md formatter_cmd is null)
+- Files touched: tests/e2e/scroll-spy.spec.ts, tests/unit/scroll-spy-contract.test.ts
+- Note: scripts.format is `prettier --write .`, so the appended paths do not narrow it; exit 0, no content change outside the docs-sync edits already in the worktree.
+
+## Status
+
+*Approved: 2026-11-27*
+*Status: APPROVED*

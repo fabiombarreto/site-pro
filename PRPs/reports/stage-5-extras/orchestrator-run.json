@@ -1,0 +1,736 @@
+{
+  "feature": "stage-5-extras",
+  "prd_path": "C:/repos/site-pro/PRPs/prds/stage-5-extras.prd.md",
+  "started_at": "2026-11-27T20:27:15Z",
+  "ended_at": "2026-11-28T01:35:52.820Z",
+  "max_plan_review_retries": 2,
+  "max_tdd_review_retries": 2,
+  "max_orchestrator_minutes": 240,
+  "lane_selection": {
+    "mode": "serial",
+    "reason": "lane_runtime_safe: false in docs/context/methodology.md"
+  },
+  "topology": null,
+  "phases": [
+    {
+      "phase": 1,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-1-command-palette-and-shortcuts.plan.md",
+      "note": "5 tasks, AC-A1..A9 (PRD AC-1..7, AC-15, AC-16 palette parts); row 1 back-filled to in-progress; grounded in target_root (worktree not yet created, cut later from local main eaee374)"
+    },
+    {
+      "phase": 1,
+      "stage": "plan",
+      "outcome": "APPROVED",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-1-command-palette-and-shortcuts.plan.md",
+      "plan_review_attempts": 1,
+      "note": "R1-R8 + R-COH pass, no advisories"
+    },
+    {
+      "phase": 1,
+      "stage": "worktree",
+      "outcome": "CREATED",
+      "repo": null,
+      "worktree_path": "C:/repos/site-pro/.worktrees/stage-5-extras/",
+      "worktree_attempted": true,
+      "worktree_succeeded": true,
+      "fallback_reason": null,
+      "note": "new worktree on feature/stage-5-extras with --base main (local main eaee374 carries the Stage 5 PRD docs; origin/main does not); settings.json copied; bootstrap pnpm install --frozen-lockfile OK in 34 s"
+    },
+    {
+      "phase": 1,
+      "stage": "tdd",
+      "outcome": "deferred_to_test_after"
+    },
+    {
+      "phase": 1,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "npm run format -- <74 test files>; scripts.format is prettier --write . so it ran repo-wide and only normalized line endings; git diff --numstat against base empty"
+    },
+    {
+      "phase": 1,
+      "stage": "implement",
+      "outcome": "HALT:DISPUTE_UPHELD_TEST_WRONG",
+      "attempts": 2,
+      "note": "attempt 1 IMPLEMENTATION_COMPLETE (18 files), code-review CHANGES_REQUESTED on R-L3 only: tests/e2e/theme.spec.ts:126 pins the pre-Stage-5 tab order; attempt 2 TEST_CONTRACT_DISPUTE (no file change), arbitration DISPUTE_UPHELD_TEST_WRONG (code-review.jsonl line 2)"
+    },
+    {
+      "phase": 1,
+      "stage": "halt_recovery",
+      "outcome": "STARTED",
+      "halt": "FAILED_IMPLEMENT_DISPUTE_UPHELD_TEST_WRONG",
+      "note": "running the halt.json sanctioned recovery: /relay-write-test with the dispute as correction input, /relay-test-write-review, then re-run /relay-implement; first invocation artifacts archived at phase-1/attempts-invocation-1/"
+    },
+    {
+      "phase": 1,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "tdd_review_attempts": 0,
+      "note": "run as recovery step 2-3, before the re-implement (test-after mode, against the code-reviewed implementation in the worktree): SUITE_DRAFT_WRITTEN, 8 new files + 3 EXISTING_TEST_UPDATED (theme.spec.ts per the upheld dispute, controls-done-replay.spec.ts and page-navigation.test.ts per AC-5/AC-7); reviewer all 7 rows pass, GREEN: vitest 579/579, e2e 416/416; manifest flipped APPROVED, copied to phase-1/test-suite.diff"
+    },
+    {
+      "phase": 1,
+      "stage": "suite_snapshot",
+      "outcome": "RECORDED",
+      "tree": "6011df683968348f658955eb8f31cdf408721d1c",
+      "note": "tree = base eaee374 + the 11 approved test files only (temp GIT_INDEX_FILE), so the re-run implementer diff holds the 18 production files and no test file (Step A.3.5.3 mechanism)"
+    },
+    {
+      "phase": 1,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "second /relay-implement invocation (recovery step 4); 81 test files; no content change"
+    },
+    {
+      "phase": 1,
+      "stage": "implement",
+      "outcome": "APPROVED",
+      "attempts": 1,
+      "invocation": 2,
+      "diff_base": "6011df683968348f658955eb8f31cdf408721d1c",
+      "note": "re-run /relay-implement against the suite snapshot: implementer verified the 18 files, no edit; Level 1-3 PASS (vitest 579, e2e 416); code-review all rows pass (jsonl line 3)"
+    },
+    {
+      "phase": 1,
+      "stage": "visual",
+      "outcome": "SKIPPED",
+      "note": "figma_track: false"
+    },
+    {
+      "phase": 1,
+      "stage": "docs_sync",
+      "outcome": "APPROVED",
+      "note": "docs/context/architecture.md and testing.md edited in the worktree; deferred question: add the generated-content key-label pattern to conventions.md (default no, wait for a second use); manifest archived at phase-1/docs-update.md"
+    },
+    {
+      "phase": 1,
+      "stage": "d8",
+      "outcome": "APPLIED",
+      "note": "plan IMPLEMENTED and moved to PRPs/plans/completed/; PRD row 1 in-progress -> implemented"
+    },
+    {
+      "phase": 1,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "note": "A.4.5: the suite authored and approved during the recovery stands (manifest APPROVED; the re-run changed no production file, so the GREEN check still applies); not re-authored"
+    },
+    {
+      "phase": 1,
+      "stage": "halt_recovery",
+      "outcome": "RESOLVED",
+      "note": "orchestrator-halt.json moved to orchestrator-halt-resolved.json"
+    },
+    {
+      "phase": 1,
+      "stage": "test",
+      "outcome": "GREEN",
+      "note": "attempt 1: pnpm check and build ok, vitest 579/579, playwright 416/416; run.json archived at phase-1/run.json, attempt artifacts at phase-1/test-attempts/1"
+    },
+    {
+      "phase": 1,
+      "stage": "test_review",
+      "outcome": "APPROVED",
+      "note": "post-green: 10 test files (7 added, 3 modified); the 3 modifications are the EXISTING_TEST_UPDATED ledger rows; no removals, skips or deletions"
+    },
+    {
+      "phase": 1,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "tested"
+    },
+    {
+      "phase": 1,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "complete"
+    },
+    {
+      "phase": 1,
+      "stage": "snapshot",
+      "outcome": "RECORDED",
+      "tree": "16f29487ae80b21d1d88598e5138acf86223f04f"
+    },
+    {
+      "phase": 1,
+      "status": "complete",
+      "plan_path": "PRPs/plans/completed/stage-5-extras-phase-1-command-palette-and-shortcuts.plan.md",
+      "timestamp": "2026-11-27T21:52:24.423Z"
+    },
+    {
+      "phase": 2,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-2-scroll-spy.plan.md",
+      "note": "3 tasks, AC-A1..A4 (PRD AC-8, AC-16); grounded in the worktree; no stale tests found; flagged: no page passes NavBar active today; row 2 back-filled to in-progress"
+    },
+    {
+      "phase": 2,
+      "stage": "plan",
+      "outcome": "APPROVED",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-2-scroll-spy.plan.md",
+      "plan_review_attempts": 1,
+      "note": "R1-R8 + 12 R-COH rows pass, no advisories; the project-page static Projects state discrepancy judged outside R8 (owner follow-up)"
+    },
+    {
+      "phase": 2,
+      "stage": "worktree",
+      "outcome": "CREATED",
+      "repo": null,
+      "worktree_path": "C:/repos/site-pro/.worktrees/stage-5-extras/",
+      "worktree_attempted": true,
+      "worktree_succeeded": true,
+      "fallback_reason": null,
+      "note": "idempotent re-use (P3 Case A)"
+    },
+    {
+      "phase": 2,
+      "stage": "tdd",
+      "outcome": "deferred_to_test_after"
+    },
+    {
+      "phase": 2,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "81 test files; no content change"
+    },
+    {
+      "phase": 2,
+      "stage": "implement",
+      "outcome": "APPROVED",
+      "attempts": 1,
+      "diff_base": "16f29487ae80b21d1d88598e5138acf86223f04f",
+      "note": "3 files (scroll-spy.ts new, index.astro, NavBar.css); Level 1-3 PASS (vitest 579, e2e 416); code-review all rows pass, reviewer also ran the skipped Task 3 check"
+    },
+    {
+      "phase": 2,
+      "stage": "visual",
+      "outcome": "SKIPPED",
+      "note": "figma_track: false"
+    },
+    {
+      "phase": 2,
+      "stage": "docs_sync",
+      "outcome": "APPROVED",
+      "note": "architecture.md src/scripts/ row and testing.md budgets line; deferred question: add the AC-8 spec mapping after the phase 2 tests exist; manifest archived at phase-2/docs-update.md"
+    },
+    {
+      "phase": 2,
+      "stage": "d8",
+      "outcome": "APPLIED",
+      "note": "plan IMPLEMENTED and moved to PRPs/plans/completed/; PRD row 2 in-progress -> implemented"
+    },
+    {
+      "phase": 2,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "tdd_review_attempts": 0,
+      "note": "SUITE_DRAFT_WRITTEN: 2 new files (tests/e2e/scroll-spy.spec.ts 11 tests, tests/unit/scroll-spy-contract.test.ts), no ledger ops; reviewer all 7 rows pass, GREEN: vitest 583, e2e 427; manifest flipped APPROVED, archived at phase-2/test-suite.diff"
+    },
+    {
+      "phase": 2,
+      "stage": "test",
+      "outcome": "GREEN",
+      "note": "attempt 1: check and build ok, vitest 583/583, playwright 427/427; run.json archived at phase-2/run.json, attempt artifacts at phase-2/test-attempts/1"
+    },
+    {
+      "phase": 2,
+      "stage": "test_review",
+      "outcome": "APPROVED",
+      "note": "post-green: 12 test files; no net-negative removals, skips or deletions"
+    },
+    {
+      "phase": 2,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "tested"
+    },
+    {
+      "phase": 2,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "complete"
+    },
+    {
+      "phase": 2,
+      "stage": "snapshot",
+      "outcome": "RECORDED",
+      "tree": "6f6b20bff313d086444174ca98596a65811c1ae9"
+    },
+    {
+      "phase": 2,
+      "status": "complete",
+      "plan_path": "PRPs/plans/completed/stage-5-extras-phase-2-scroll-spy.plan.md",
+      "timestamp": "2026-11-27T22:24:48.094Z"
+    },
+    {
+      "phase": 3,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-3-card-project-page.plan.md",
+      "note": "7 tasks (6 production, 1 verification), AC-A1..A6 (PRD AC-9, AC-10, AC-16); one stale test named and excluded (behavior-gaps.spec.ts real card click); row 3 back-filled to in-progress"
+    },
+    {
+      "phase": 3,
+      "stage": "plan",
+      "outcome": "APPROVED",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-3-card-project-page.plan.md",
+      "plan_review_attempts": 1,
+      "note": "R1-R8 + R-COH pass, no advisories"
+    },
+    {
+      "phase": 3,
+      "stage": "worktree",
+      "outcome": "CREATED",
+      "repo": null,
+      "worktree_path": "C:/repos/site-pro/.worktrees/stage-5-extras/",
+      "worktree_attempted": true,
+      "worktree_succeeded": true,
+      "fallback_reason": null,
+      "note": "idempotent re-use (P3 Case A)"
+    },
+    {
+      "phase": 3,
+      "stage": "tdd",
+      "outcome": "deferred_to_test_after"
+    },
+    {
+      "phase": 3,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "83 test files; no content change"
+    },
+    {
+      "phase": 3,
+      "stage": "implement",
+      "outcome": "APPROVED",
+      "attempts": 1,
+      "diff_base": "6f6b20bff313d086444174ca98596a65811c1ae9",
+      "note": "11 files; Level 1-3 PASS (vitest 583, e2e 426 with the named stale behavior-gaps AC-11 card-click spec excluded); code-review all rows pass; low R-SEM advisories: while leaving every document click is prevented for at most 350 ms and leaving is not cleared if location.assign is aborted; transition.finished.finally(clearNames) can raise an unhandled rejection when a transition is skipped"
+    },
+    {
+      "phase": 3,
+      "stage": "visual",
+      "outcome": "SKIPPED",
+      "note": "figma_track: false"
+    },
+    {
+      "phase": 3,
+      "stage": "docs_sync",
+      "outcome": "APPROVED",
+      "note": "architecture.md four rows and testing.md budgets line; deferred question: mention the leaving guard and the bfcache restore in navigation.md or build.md (default no); manifest archived at phase-3/docs-update.md"
+    },
+    {
+      "phase": 3,
+      "stage": "d8",
+      "outcome": "APPLIED",
+      "note": "plan IMPLEMENTED and moved to PRPs/plans/completed/; PRD row 3 in-progress -> implemented"
+    },
+    {
+      "phase": 3,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "tdd_review_attempts": 0,
+      "note": "SUITE_DRAFT_WRITTEN: 4 new files (card-project-page unit and e2e, card-project-page-bfcache e2e, support/card-path), 1 EXISTING_TEST_UPDATED (behavior-gaps AC-11 real card click, clock advanced past the typed line); reviewer 7/7 pass, GREEN vitest 611, e2e 438; AC-10 gap: this Chromium never restores from bfcache (notRestoredReasons masked), so the real-Back persisted branch has never executed; a synthetic pageshow persisted:true test covers the restore code; manifest archived at phase-3/test-suite.diff"
+    },
+    {
+      "phase": 3,
+      "stage": "test",
+      "outcome": "GREEN",
+      "note": "attempt 1: check and build ok, vitest 611/611, playwright 438/438; run.json archived at phase-3/run.json, attempt artifacts at phase-3/test-attempts/1"
+    },
+    {
+      "phase": 3,
+      "stage": "test_review",
+      "outcome": "APPROVED",
+      "note": "post-green: 13 test files; removals all covered by the phase 1 and phase 3 ledgers; no skips or deletions"
+    },
+    {
+      "phase": 3,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "tested"
+    },
+    {
+      "phase": 3,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "complete"
+    },
+    {
+      "phase": 3,
+      "stage": "snapshot",
+      "outcome": "RECORDED",
+      "tree": "42d02485b689df3c289582fce21dcb971908d666"
+    },
+    {
+      "phase": 3,
+      "status": "complete",
+      "plan_path": "PRPs/plans/completed/stage-5-extras-phase-3-card-project-page.plan.md",
+      "timestamp": "2026-11-27T23:15:00.565Z"
+    },
+    {
+      "phase": 4,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-4-enoent-404.plan.md",
+      "note": "7 tasks, AC-A1..A8 (PRD AC-11, AC-12, AC-15 404 part, AC-16, the Cloudflare path open question); one stale assertion named and excluded (runtime-timeline-contract /no-such-page sp-speed); row 4 back-filled to in-progress"
+    },
+    {
+      "phase": 4,
+      "stage": "plan",
+      "outcome": "CHANGES_REQUESTED",
+      "plan_review_attempts": 1,
+      "failing": [
+        "R8"
+      ],
+      "note": "R8b: AC-A8 cited a PRD Open Question, not a PRD AC"
+    },
+    {
+      "phase": 4,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "note": "targeted revision: AC-A8 relabelled (PRD AC-11)"
+    },
+    {
+      "phase": 4,
+      "stage": "plan",
+      "outcome": "APPROVED",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-4-enoent-404.plan.md",
+      "plan_review_attempts": 2,
+      "note": "R1-R8 + R-COH pass, no advisories"
+    },
+    {
+      "phase": 4,
+      "stage": "worktree",
+      "outcome": "CREATED",
+      "repo": null,
+      "worktree_path": "C:/repos/site-pro/.worktrees/stage-5-extras/",
+      "worktree_attempted": true,
+      "worktree_succeeded": true,
+      "fallback_reason": null,
+      "note": "idempotent re-use (P3 Case A)"
+    },
+    {
+      "phase": 4,
+      "stage": "tdd",
+      "outcome": "deferred_to_test_after"
+    },
+    {
+      "phase": 4,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "test files formatted; no content change"
+    },
+    {
+      "phase": 4,
+      "stage": "implement_attempt",
+      "outcome": "TEST_CONTRACT_DISPUTE",
+      "attempt": 1,
+      "note": "8 production files; L1/L2 pass; L3 435 passed 3 failed: subpages-axe /nope daylight cases run axe during the AC-11 hide/open animation (color-contrast 1.04 at load, 3.83 at 150 ms, 0 from 350 ms), plus the plan-named stale runtime-timeline-contract case the grep-invert missed; Task 7 wrangler SOFT-FAIL (not installed); arbitration dispatched"
+    },
+    {
+      "phase": 4,
+      "stage": "implement",
+      "outcome": "HALT:DISPUTE_UPHELD_TEST_WRONG",
+      "attempts": 1,
+      "note": "arbitration DISPUTE_UPHELD_TEST_WRONG (code-review.jsonl line 1): subpages-axe /nope samples axe during the AC-11 fade"
+    },
+    {
+      "phase": 4,
+      "stage": "halt_recovery",
+      "outcome": "STARTED",
+      "halt": "FAILED_IMPLEMENT_DISPUTE_UPHELD_TEST_WRONG",
+      "note": "same sanctioned recovery as phase 1; first invocation artifacts archived at phase-4/attempts-invocation-1/"
+    },
+    {
+      "phase": 4,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "tdd_review_attempts": 0,
+      "note": "run as recovery steps 2-3: SUITE_DRAFT_WRITTEN, 2 new files (not-found-suggest unit, not-found-window e2e) + 3 EXISTING_TEST_UPDATED (subpages-axe /nope settle wait per the upheld dispute, runtime-timeline-contract /no-such-page now allows reading sp-speed while keeping no runtime and no storage writes, not-found.spec rename only); reviewer 7/7, GREEN vitest 639, e2e 462; archived at phase-4/test-suite.diff"
+    },
+    {
+      "phase": 4,
+      "stage": "suite_snapshot",
+      "outcome": "RECORDED",
+      "tree": "557198f53e45eedda002fd8775fce872d8c0d236",
+      "note": "tree = base 42d0248 + the 5 approved test files only"
+    },
+    {
+      "phase": 4,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "second /relay-implement invocation (recovery step 4); 88 test files; no content change"
+    },
+    {
+      "phase": 4,
+      "stage": "implement",
+      "outcome": "APPROVED",
+      "attempts": 1,
+      "invocation": 2,
+      "diff_base": "557198f53e45eedda002fd8775fce872d8c0d236",
+      "note": "re-run against the suite snapshot: implementer verified the 8 files, no edit; Level 1-3 PASS (vitest 639, e2e 462); first full standard-mode review, all rows pass (jsonl line 2); advisories: .sp-enoent-suggest-row overflow hidden at 24 px may clip the focus ring of the suggestion link; typedChars slices UTF-16 units (cosmetic split surrogate in the transient typed line); Task 7 wrangler SOFT-FAIL (not installed)"
+    },
+    {
+      "phase": 4,
+      "stage": "visual",
+      "outcome": "SKIPPED",
+      "note": "figma_track: false"
+    },
+    {
+      "phase": 4,
+      "stage": "docs_sync",
+      "outcome": "APPROVED",
+      "note": "architecture.md four rows, testing.md budgets line, navigation.md note under the still-open location.pathname question; deferred: the 404 AC-to-spec mapping row in testing.md (phase 5 scope); manifest archived at phase-4/docs-update.md"
+    },
+    {
+      "phase": 4,
+      "stage": "d8",
+      "outcome": "APPLIED",
+      "note": "plan IMPLEMENTED and moved to PRPs/plans/completed/; PRD row 4 in-progress -> implemented"
+    },
+    {
+      "phase": 4,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "note": "A.4.5: the suite authored and approved during the recovery stands (the re-run changed no production file); not re-authored"
+    },
+    {
+      "phase": 4,
+      "stage": "halt_recovery",
+      "outcome": "RESOLVED",
+      "note": "orchestrator-halt.json folded into orchestrator-halt-resolved.json"
+    },
+    {
+      "phase": 4,
+      "stage": "test",
+      "outcome": "GREEN",
+      "note": "attempt 1: check 0/0/0, build ok, vitest 639/639, playwright 462/462; run.json archived at phase-4/run.json, attempt artifacts at phase-4/test-attempts/1"
+    },
+    {
+      "phase": 4,
+      "stage": "test_review",
+      "outcome": "APPROVED",
+      "note": "post-green: 21 test files; no net removals, skips or deletions"
+    },
+    {
+      "phase": 4,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "tested"
+    },
+    {
+      "phase": 4,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "complete"
+    },
+    {
+      "phase": 4,
+      "stage": "snapshot",
+      "outcome": "RECORDED",
+      "tree": "210ecfef5d24eb1a152e0343ef418182d8ce243b"
+    },
+    {
+      "phase": 4,
+      "status": "complete",
+      "plan_path": "PRPs/plans/completed/stage-5-extras-phase-4-enoent-404.plan.md",
+      "timestamp": "2026-11-28T00:50:30.518Z"
+    },
+    {
+      "phase": 5,
+      "stage": "budget_check",
+      "outcome": "FAILED_ORCHESTRATOR_TIME_BUDGET_EXCEEDED",
+      "note": "Phase A.2 at 2026-11-28T00:50:48.016Z: deadline 2026-11-28T00:27:15Z (240 min from 20:27:15Z) passed; row 5 still pending"
+    },
+    {
+      "phase": 5,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-5-easter-eggs.plan.md",
+      "note": "session 2; 7 tasks (6 production, 1 close-out gates), AC-A1..A6 (PRD AC-13, AC-14, AC-16); no stale tests found; warn lines rendered as the LogLine warn glyph plus text; row 5 back-filled to in-progress"
+    },
+    {
+      "phase": 5,
+      "stage": "plan",
+      "outcome": "CHANGES_REQUESTED",
+      "plan_review_attempts": 1,
+      "failing": [
+        "R-COH-VALIDATE-FORBIDDEN-GREP-SCOPE"
+      ],
+      "note": "a whole-file grep for setTimeout/setInterval instead of a diff-scoped one"
+    },
+    {
+      "phase": 5,
+      "stage": "plan",
+      "outcome": "DRAFT_WRITTEN",
+      "note": "targeted revision: Level 2 and Task 4 greps read only added lines of git diff --unified=0 <base>"
+    },
+    {
+      "phase": 5,
+      "stage": "plan",
+      "outcome": "APPROVED",
+      "plan_path": "PRPs/plans/stage-5-extras-phase-5-easter-eggs.plan.md",
+      "plan_review_attempts": 2,
+      "note": "all 18 rows pass, no advisories"
+    },
+    {
+      "phase": 5,
+      "stage": "worktree",
+      "outcome": "CREATED",
+      "repo": null,
+      "worktree_path": "C:/repos/site-pro/.worktrees/stage-5-extras/",
+      "worktree_attempted": true,
+      "worktree_succeeded": true,
+      "fallback_reason": null,
+      "note": "idempotent re-use (P3 Case A)"
+    },
+    {
+      "phase": 5,
+      "stage": "tdd",
+      "outcome": "deferred_to_test_after"
+    },
+    {
+      "phase": 5,
+      "stage": "implement_preflight",
+      "outcome": "formatted",
+      "note": "test files formatted; no content change"
+    },
+    {
+      "phase": 5,
+      "stage": "implement",
+      "outcome": "APPROVED",
+      "attempts": 1,
+      "diff_base": "210ecfef5d24eb1a152e0343ef418182d8ce243b",
+      "note": "7 files; Level 1-3 PASS (reviewer re-ran e2e 462/462; the implementer first run had one net::ERR_NO_BUFFER_SPACE socket error that passed on rerun); Task 6 script timings flawed in the plan, behavior verified otherwise; Task 7 Lighthouse not run locally (chrome-launcher spawn UNKNOWN); code-review all rows pass"
+    },
+    {
+      "phase": 5,
+      "stage": "visual",
+      "outcome": "SKIPPED",
+      "note": "figma_track: false"
+    },
+    {
+      "phase": 5,
+      "stage": "docs_sync",
+      "outcome": "APPROVED",
+      "note": "architecture.md build and runtime rows; testing.md budgets line and the Stage 5 AC-8..AC-16 spec mapping (AC-13/14 left to the test pair); manifest archived at phase-5/docs-update.md"
+    },
+    {
+      "phase": 5,
+      "stage": "d8",
+      "outcome": "APPLIED",
+      "note": "plan IMPLEMENTED and moved to PRPs/plans/completed/; PRD row 5 in-progress -> implemented"
+    },
+    {
+      "phase": 5,
+      "stage": "test_after",
+      "outcome": "APPROVED",
+      "suite_path": "PRPs/reports/stage-5-extras/test-suite.diff",
+      "tdd_review_attempts": 0,
+      "note": "SUITE_DRAFT_WRITTEN: window-close-toast e2e (8), coffee-boot e2e (10), support/coffee.ts, runtime-layer-timing unit extended (+75/-0); no ledger ops; reviewer 7/7, GREEN vitest 649, e2e 480; archived at phase-5/test-suite.diff"
+    },
+    {
+      "phase": 5,
+      "stage": "test",
+      "outcome": "GREEN",
+      "note": "attempt 1: check 0/0/0, build ok, vitest 649/649, playwright 480/480; run.json archived at phase-5/run.json, attempt artifacts at phase-5/test-attempts/1"
+    },
+    {
+      "phase": 5,
+      "stage": "test_review",
+      "outcome": "APPROVED",
+      "note": "post-green: 25 test files; removals all covered by the phase 1 and 4 ledgers; no skips or deletions"
+    },
+    {
+      "phase": 5,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "tested"
+    },
+    {
+      "phase": 5,
+      "stage": "row_status_flip",
+      "outcome": "APPLIED",
+      "to": "complete"
+    },
+    {
+      "phase": 5,
+      "stage": "snapshot",
+      "outcome": "RECORDED",
+      "tree": "50a6283e285c110e3f57ccae9fee6d963a4c653e"
+    },
+    {
+      "phase": 5,
+      "status": "complete",
+      "plan_path": "PRPs/plans/completed/stage-5-extras-phase-5-easter-eggs.plan.md",
+      "timestamp": "2026-11-28T01:35:46.003Z"
+    }
+  ],
+  "outcome": "ALL_PHASES_COMPLETE",
+  "phases_completed": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "worktree_attempted": true,
+  "worktree_succeeded": true,
+  "fallback_reason": null,
+  "phase_diff_bases": {
+    "1": "16f29487ae80b21d1d88598e5138acf86223f04f",
+    "2": "6f6b20bff313d086444174ca98596a65811c1ae9",
+    "3": "42d02485b689df3c289582fce21dcb971908d666",
+    "4": "210ecfef5d24eb1a152e0343ef418182d8ce243b",
+    "5": "50a6283e285c110e3f57ccae9fee6d963a4c653e"
+  },
+  "suite_diff_bases": {
+    "1": "6011df683968348f658955eb8f31cdf408721d1c",
+    "4": "557198f53e45eedda002fd8775fce872d8c0d236"
+  },
+  "plan_validation_repairs": {},
+  "lane_durations_ms": {},
+  "total_duration_ms": 18517820,
+  "session_1": {
+    "started_at": "2026-11-27T20:27:15Z",
+    "ended_at": "2026-11-28T00:50:48.016Z",
+    "outcome": "FAILED_ORCHESTRATOR_TIME_BUDGET_EXCEEDED",
+    "phases_completed": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "session_2": {
+    "started_at": "2026-11-28T00:51:07.742Z",
+    "deadline": "2026-11-28T04:51:07.742Z",
+    "note": "re-invoked after FAILED_ORCHESTRATOR_TIME_BUDGET_EXCEEDED; picks up at row 5",
+    "ended_at": "2026-11-28T01:35:52.820Z",
+    "outcome": "ALL_PHASES_COMPLETE",
+    "phases_completed": [
+      5
+    ]
+  },
+  "scope_note": "Session 1 (20:27Z-00:50Z) drove phases 1-4 and halted on the 240-minute budget at phase 5 A.2. Session 2 resumes at row 5.",
+  "deviations": [],
+  "pr_url": "https://github.com/fabiombarreto/site-pro/pull/4",
+  "merged_at": "2026-12-01T14:28:11Z",
+  "merge_commit": "be1e193d6d7af1e5eb64434594535b529779950c",
+  "approve_outcome": "COMPLETE",
+  "docs_outcome": "FAILED_DOCS_PUSH_BLOCKED",
+  "approve_notes": [
+    "cleanup partial: worktree unregistered but the folder .worktrees/stage-5-extras stayed on disk (Directory not empty); see approve-halt.json",
+    "docs commit bd71261 kept on local main: push to main not attempted because .claude/settings.json denies git push origin main; the owner pushes main",
+    "CI on PR #4: all 9 jobs passed, including lighthouse"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "outcome": "DISPUTE_UPHELD_TEST_WRONG",
+  "dispute_payload": {
+    "disputed_tests": [
+      "tests/e2e/theme.spec.ts:126-143"
+    ],
+    "prd_refs": [
+      "PRPs/prds/stage-5-extras.prd.md:79",
+      "docs/domain/areas/navigation.md:9",
+      "docs/domain/areas/navigation.md:12"
+    ],
+    "claim": "The test presses Tab 6 times to Contact and once more expecting the theme toggle; AC-5, N1 (name, links, ⌘K, theme toggle, GitHub) and N4 put the ⌘K button right after Contact, so no production change satisfies both.",
+    "proposed_resolution": "The test pair amends tests/e2e/theme.spec.ts:126-143 to include the Command palette tab stop (8 Tabs to the toggle) or focuses the toggle directly, recorded as EXISTING_TEST_UPDATED; production code keeps the N1 order."
+  },
+  "arbitration_verdict": {
+    "verdict": "DISPUTE_UPHELD_TEST_WRONG",
+    "jsonl": "PRPs/plans/stage-5-extras-phase-1-command-palette-and-shortcuts.code-review.jsonl",
+    "line": 2,
+    "reason": "tests/e2e/theme.spec.ts:130-139 assumes the pre-Stage-5 nav (6 Tabs to Contact, 1 more to the toggle), contradicting N1/AC-5; only the Tab count is stale, the focus-ring intent stands"
+  },
+  "attempt_history": [
+    {
+      "attempt": 1,
+      "verdict": "IMPLEMENTATION_COMPLETE",
+      "review": "CHANGES_REQUESTED",
+      "failing": [
+        "R-L3"
+      ]
+    },
+    {
+      "attempt": 2,
+      "verdict": "TEST_CONTRACT_DISPUTE",
+      "review": "DISPUTE_UPHELD_TEST_WRONG"
+    }
+  ],
+  "dispute_history": [
+    {
+      "attempt": 2,
+      "disputed_tests": [
+        "tests/e2e/theme.spec.ts:126-143"
+      ],
+      "arbitration": "DISPUTE_UPHELD_TEST_WRONG"
+    }
+  ],
+  "actionable_recommendation": "Route the dispute to the shipped test pair: run /relay-write-test <plan_path> with the halt.json dispute_evidence as the correction input, then /relay-test-write-review <plan_path> to re-approve the suite, then re-run /relay-implement <plan_path>. Only if the arbitration turns out to hinge on the PRD itself, re-author the PRD instead."
+}

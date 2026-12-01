@@ -1,0 +1,96 @@
+
+ RUN  v5.1.0 C:/repos/site-pro/.worktrees/stage-5-extras
+
+ ✓ tests/unit/content-copy.test.ts (30 tests) 96ms
+ ✓ tests/unit/design-tokens.test.ts (29 tests) 227ms
+stderr | tests/unit/home-href.test.ts > NavBar homeHref > prefixes the brand and the four section links with "/" when set
+Invalid DOM property `popovertarget`. Did you mean `popoverTarget`?
+
+stderr | tests/unit/page-navigation.test.ts > NavBar > is a header with the brand linking to the top of the page
+Invalid DOM property `popovertarget`. Did you mean `popoverTarget`?
+
+ ✓ tests/unit/home-href.test.ts (7 tests) 44ms
+ ✓ tests/unit/image-resolve-timing.test.ts (28 tests) 153ms
+ ✓ tests/unit/page-navigation.test.ts (12 tests) 69ms
+ ✓ tests/unit/image-blur.test.ts (7 tests) 151ms
+ ✓ tests/unit/image-ascii.test.ts (13 tests) 413ms
+ ✓ tests/unit/effect-timing.test.ts (32 tests) 46ms
+ ✓ tests/unit/runtime-pacing.test.ts (19 tests) 37ms
+stderr | tests/unit/page-content-components.test.ts > Photo > serves the hero photo eager with high fetch priority, never lazy, when it has priority
+Invalid DOM property `fetchpriority`. Did you mean `fetchPriority`?
+
+ ✓ tests/unit/page-content-components.test.ts (26 tests) 75ms
+ ✓ tests/unit/content-schemas.test.ts (28 tests) 30ms
+ ✓ tests/unit/page-styles.test.ts (37 tests) 77ms
+ ✓ tests/unit/page-primitives.test.ts (31 tests) 46ms
+ ✓ tests/unit/theme-helpers.test.ts (10 tests) 26ms
+ ✓ tests/unit/runtime-scheduler.test.ts (15 tests) 25ms
+ ✓ tests/unit/build-layer-components.test.ts (13 tests) 83ms
+ ✓ tests/unit/scaffold-config.test.ts (21 tests) 21ms
+ ✓ tests/unit/verify-build-targets.test.ts (4 tests) 45ms
+ ✓ tests/unit/runtime-compiler.test.ts (26 tests) 20ms
+ ✓ tests/unit/hero-photo-command.test.ts (9 tests) 14ms
+ ✓ tests/unit/runtime-budget.test.ts (5 tests) 1833ms
+   ✓ runtime budget (5)
+     ✓ prints the runtime number next to the other metrics and passes when small 345ms
+     ✓ fails when the script only the home page loads exceeds 18 KB gzip 424ms
+     ✓ counts a chunk imported by the home entry as runtime 387ms
+     ✓ does not count a script that other pages load too as runtime 400ms
+ ✓ tests/unit/runtime-scheduler-tick.test.ts (4 tests) 11ms
+ ✓ tests/unit/palette-commands.test.ts (13 tests) 13ms
+ ✓ tests/unit/image-resolve-contract.test.ts (8 tests) 37ms
+ ✓ tests/unit/runtime-scheduler-controls.test.ts (10 tests) 10ms
+ ✓ tests/unit/runtime-mode-clock.test.ts (19 tests) 11ms
+ ✓ tests/unit/runtime-controls-timing.test.ts (15 tests) 12ms
+ ✓ tests/unit/runtime-layer-timing.test.ts (18 tests) 12ms
+ ✓ tests/unit/section-call-args.test.ts (10 tests) 11ms
+ ✓ tests/unit/shortcut-keys.test.ts (7 tests) 8ms
+ ✓ tests/unit/palette-match.test.ts (6 tests) 10ms
+ ✓ tests/unit/scroll-spy-contract.test.ts (4 tests) 11ms
+ ✓ tests/unit/privacy-image-metadata.test.ts (8 tests) 3540ms
+   ✓ image metadata gate (8)
+     ✓ passes clean raster and SVG images and says it scanned image metadata 708ms
+     ✓ fails an image carrying EXIF and names the file 660ms
+     ✓ fails an image carrying GPS coordinates (GPS lives in EXIF) and names the file 617ms
+     ✓ names a flagged image in a subfolder by its path under the assets folder 425ms
+ ✓ tests/unit/quality-gates.test.ts (39 tests) 6182ms
+   ✓ token gate on fixtures (AC-9) (8)
+     ✓ passes when literals only live in tokens.css and assets/ 450ms
+     ✓ fails on a hex literal in a source file 301ms
+     ✓ fails on an rgba literal in a source file 319ms
+     ✓ fails on an hsl literal in a source file 317ms
+     ✓ fails on a box-shadow without a token in a source file 393ms
+ ✓ tests/unit/check-frozen-runtime.test.ts (20 tests) 13523ms
+   ✓ scheduler diff check on a throwaway repository (AC-14) (15)
+     ✓ passes and names the base when the nine frozen files match it 1813ms
+     ✓ fails naming src/runtime/scheduler.ts when an uncommitted edit changes it 950ms
+     ✓ fails naming src/runtime/clock.ts when an uncommitted edit changes it 647ms
+     ✓ fails naming src/runtime/triggers.ts when an uncommitted edit changes it 660ms
+     ✓ fails naming src/runtime/focus-rule.ts when an uncommitted edit changes it 592ms
+     ✓ fails naming src/runtime/resize.ts when an uncommitted edit changes it 603ms
+     ✓ fails naming src/runtime/keys.ts when an uncommitted edit changes it 627ms
+     ✓ fails naming src/runtime/controls-timing.ts when an uncommitted edit changes it 593ms
+     ✓ fails naming src/runtime/main.ts when an uncommitted edit changes it 574ms
+     ✓ fails naming src/runtime/api.ts when an uncommitted edit changes it 587ms
+     ✓ fails when the change is committed after the base 737ms
+     ✓ names every changed frozen file, not just the first 582ms
+     ✓ ignores edits to runtime files that are not frozen 580ms
+     ✓ fails loudly, naming the base and the history fix, when the base is unknown 581ms
+     ✓ defaults to the Stage 3 merge b4271cb, failing loudly where that commit is absent 583ms
+   ✓ recorded bug-fix exceptions (AC-14) (3)
+     ✓ does not exempt a changed file whose decision text is absent from docs/decisions.md 626ms
+     ✓ exempts the file once docs/decisions.md records the decision text 611ms
+     ✓ exempts only the recorded file, still failing on another frozen file 614ms
+   ✓ the script is the shipped gate command (2)
+     ✓ is exposed as the check:frozen package script 481ms
+     ✓ compares exactly the nine frozen runtime files 475ms
+
+ Test Files  35 passed (35)
+      Tests  583 passed (583)
+   Start at  19:20:52
+   Duration  13.94s (tests 88%, import 9%, transform 2%, worker 1%)
+
+    Isolate  35 workers spawned · ~446ms startup each (spawn + environment, per file)
+             at least ~973ms faster with isolate: false — reuses workers across files instead of one per file
+
+JUNIT report written to C:/repos/site-pro/PRPs/reports/stage-5-extras/attempts/1/junit-vitest.xml

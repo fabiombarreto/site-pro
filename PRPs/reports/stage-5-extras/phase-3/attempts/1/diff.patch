@@ -1,0 +1,413 @@
+diff --git a/src/components/build/CommandDock.ts b/src/components/build/CommandDock.ts
+index 6a5c044..f94246d 100644
+--- a/src/components/build/CommandDock.ts
++++ b/src/components/build/CommandDock.ts
+@@ -31,6 +31,7 @@ export interface CommandDock {
+   setPulse(on: boolean): void;
+   setOpacity(value: number): void;
+   getRect(): DOMRect;
++  snapshot(): () => void;
+ }
+ 
+ const VISIBLE: Record<DockState, DockAction[]> = {
+@@ -229,5 +230,30 @@ export function createCommandDock(options: {
+     getRect() {
+       return el.getBoundingClientRect();
+     },
++    snapshot() {
++      const savedState = state;
++      const savedMode = mode;
++      const savedNodes = Array.from(status.childNodes);
++      const savedHint = hint.textContent ?? '';
++      const savedLog = lastLog;
++      const savedOpacity = lastOpacity;
++      return () => {
++        state = savedState;
++        mode = savedMode;
++        el.setAttribute('data-state', savedState);
++        status.replaceChildren(...savedNodes);
++        hint.textContent = savedHint;
++        syncButtons(savedState);
++        lastLog = savedLog;
++        if (savedLog === null) {
++          log.replaceChildren();
++        } else {
++          logLine.setText(savedLog);
++          log.replaceChildren(logLine.el);
++        }
++        lastOpacity = savedOpacity;
++        el.style.opacity = savedOpacity;
++      };
++    },
+   };
+ }
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index cd96b4d..65fcc97 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -13,6 +13,7 @@ import { profileLinks } from '../sections/profile-links';
+ import '../styles/home.css';
+ import '../styles/build-pending.css';
+ import '../styles/build-layer.css';
++import '../styles/page-transition.css';
+ 
+ const profileEntry = await getEntry('profile', 'profile');
+ const stackEntry = await getEntry('stack', 'stack');
+@@ -48,5 +49,6 @@ const description = profile.subtitle;
+   <script>
+     import '../runtime/main';
+     import '../scripts/scroll-spy';
++    import '../scripts/card-transition';
+   </script>
+ </Base>
+diff --git a/src/pages/projects/[slug].astro b/src/pages/projects/[slug].astro
+index bd53ff4..3a059fb 100644
+--- a/src/pages/projects/[slug].astro
++++ b/src/pages/projects/[slug].astro
+@@ -10,6 +10,7 @@ import { Prose } from '../../components/page/Prose';
+ import { COVER_SIZES, COVER_WIDTHS, imageSource } from '../../images/pipeline';
+ import { loadSiteChrome, pageTitle } from '../../sections/site-chrome';
+ import '../../styles/subpages.css';
++import '../../styles/page-transition.css';
+ 
+ export async function getStaticPaths() {
+   return (await getCollection('projects')).map((entry) => ({
+diff --git a/src/runtime/layer-timing.ts b/src/runtime/layer-timing.ts
+index 92db484..228c45c 100644
+--- a/src/runtime/layer-timing.ts
++++ b/src/runtime/layer-timing.ts
+@@ -66,6 +66,32 @@ export function windowCommandChars(
+   );
+ }
+ 
++export function openCallDuration(length: number): number {
++  return Math.min(length * WINDOW_CHAR_MS, WINDOW_CHAR_CAP_MS);
++}
++
++export function openCallChars(elapsed: number, length: number): number {
++  return Math.floor(
++    length * progressBetween(elapsed, 0, openCallDuration(length)),
++  );
++}
++
++export function isPlainPrimaryClick(event: {
++  button: number;
++  ctrlKey: boolean;
++  metaKey: boolean;
++  shiftKey: boolean;
++  altKey: boolean;
++}): boolean {
++  return (
++    event.button === 0 &&
++    !event.ctrlKey &&
++    !event.metaKey &&
++    !event.shiftKey &&
++    !event.altKey
++  );
++}
++
+ export function windowOpenProgress(t: number, tl: WindowTimes): number {
+   return progressBetween(t, tl.windowEnd, tl.buildStart);
+ }
+diff --git a/src/runtime/layer.ts b/src/runtime/layer.ts
+index 4f0ac93..e0d6d78 100644
+--- a/src/runtime/layer.ts
++++ b/src/runtime/layer.ts
+@@ -6,6 +6,7 @@ import { createFooterBuild } from '../components/build/FooterBuild';
+ import { createPendingOutline } from '../components/build/PendingOutline';
+ import type { Speed } from '../scripts/build-mode';
+ import { OPEN_PALETTE_EVENT } from '../scripts/palette-events';
++import { projectSlugFromPath } from '../scripts/project-path';
+ import { buildStrings } from '../strings';
+ import type { Clock } from './clock';
+ import { doneCollapsed, hintPulsing, skipHeld } from './controls-timing';
+@@ -16,7 +17,10 @@ import {
+   dockLogEnd,
+   foldProgress,
+   formatSeconds,
++  isPlainPrimaryClick,
+   navSlideProgress,
++  openCallChars,
++  openCallDuration,
+   spinnerFrame,
+   stepIndexAt,
+   windowCloseProgress,
+@@ -160,6 +164,11 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+   let uiMs = 0;
+   let lastUiNow = 0;
+   let cancelUi: (() => void) | null = null;
++  let currentSpeed: Speed = options.speed;
++  let leaving = false;
++  let cancelLeave: (() => void) | null = null;
++  let restoreDock: (() => void) | null = null;
++  let savedUiMode: Ui = 'none';
+ 
+   function onUiFrame(now: number) {
+     const dt = Math.min(Math.max(now - lastUiNow, 0), 50);
+@@ -202,6 +211,55 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+   };
+   window.addEventListener('scroll', onScroll, { passive: true });
+ 
++  const onCardClick = (event: MouseEvent) => {
++    if (leaving) {
++      event.preventDefault();
++      return;
++    }
++    if (event.defaultPrevented || !isPlainPrimaryClick(event)) return;
++    if (currentSpeed === 'inf') return;
++    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
++    const target = event.target;
++    if (!(target instanceof Element)) return;
++    const link = target.closest<HTMLAnchorElement>('a.sp-card-link');
++    if (!link) return;
++    const slug = projectSlugFromPath(link.pathname);
++    if (!slug) return;
++    event.preventDefault();
++    leaving = true;
++    restoreDock = dock.snapshot();
++    savedUiMode = uiMode;
++    armUi('none');
++    dock.setState('typing');
++    dock.setOpacity(1);
++    dock.setLog(null);
++    const text = buildStrings.openCall(slug);
++    const start = options.clock.now();
++    const render = (now: number) => {
++      const elapsed = now - start;
++      dock.setCommand(text, openCallChars(elapsed, text.length), true);
++      if (elapsed >= openCallDuration(text.length)) {
++        cancelLeave?.();
++        cancelLeave = null;
++        location.assign(link.href);
++      }
++    };
++    render(start);
++    cancelLeave = options.clock.onFrame(render);
++  };
++  document.addEventListener('click', onCardClick);
++
++  const onPageShow = (event: PageTransitionEvent) => {
++    if (!event.persisted || !leaving) return;
++    cancelLeave?.();
++    cancelLeave = null;
++    leaving = false;
++    restoreDock?.();
++    restoreDock = null;
++    armUi(savedUiMode);
++  };
++  window.addEventListener('pageshow', onPageShow);
++
+   const boxOf = (el: HTMLElement): Box => {
+     const r = el.getBoundingClientRect();
+     return {
+@@ -289,6 +347,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       slot.counted = true;
+       doneCount++;
+     }
++    if (leaving) return;
+     dock.setLog(null);
+     dock.setOpacity(1);
+     if (wasRunning && skipped) {
+@@ -324,12 +383,14 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+         boot = createBootTerminal();
+         root.append(boot.el);
+       }
+-      if (state === 'command' && id !== heroId) dock.setState('typing');
++      if (state === 'command' && id !== heroId && !leaving) {
++        dock.setState('typing');
++      }
+       if (state === 'window' || state === 'building' || state === 'closing') {
+         const win = ensureWindow(slot);
+         win.setState(state === 'window' ? 'opening' : state);
+       }
+-      if (state === 'closing' && previous !== 'closing') {
++      if (state === 'closing' && previous !== 'closing' && !leaving) {
+         dock.setState('created');
+         dock.setLog(null);
+         dock.setCreated(
+@@ -364,7 +425,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+             ].slice(0, bootLogCount(t, enterAt)),
+           );
+           const fold = foldProgress(t, tl);
+-          if (fold > 0) {
++          if (fold > 0 && !leaving) {
+             if (!foldRect) foldRect = dock.getRect();
+             boot.setFold(fold, foldRect);
+             dock.setState('building');
+@@ -373,11 +434,11 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+             dock.setOpacity(fold);
+             if (fold >= 1) removeBoot();
+           }
+-        } else if (t >= tl.windowEnd && slot.state !== 'closing') {
++        } else if (t >= tl.windowEnd && slot.state !== 'closing' && !leaving) {
+           if (queueText !== null) dock.setQueued(queueText);
+           else dock.setBuilding(fileName(tl.file), spinnerFrame(loopMs));
+         }
+-      } else if (slot.state !== 'closing') {
++      } else if (slot.state !== 'closing' && !leaving) {
+         if (queueText !== null) {
+           dock.setState('building');
+           dock.setLog(null);
+@@ -422,12 +483,15 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       for (const slot of slots.values()) total += slot.elapsed;
+       const seconds = formatSeconds(total, 1);
+       const doneText = buildStrings.complete(timelines.length, seconds);
+-      dock.setState('done');
+-      dock.setDone(doneText);
+-      armUi('collapse');
++      if (!leaving) {
++        dock.setState('done');
++        dock.setDone(doneText);
++        armUi('collapse');
++      }
+       footer?.setSummary(seconds);
+     },
+     setSpeed(next) {
++      currentSpeed = next;
+       dock.setSpeed(next);
+     },
+     setQueue(position, total) {
+@@ -436,6 +500,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       // Render at once so the dock never shows one frame of stale typing; the
+       // hero's dock stays hidden until its boot folds into it.
+       if (
++        !leaving &&
+         queueText !== null &&
+         startedId !== null &&
+         startedId !== heroId &&
+@@ -450,6 +515,10 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       destroyed = true;
+       cancelUi?.();
+       cancelUi = null;
++      cancelLeave?.();
++      cancelLeave = null;
++      document.removeEventListener('click', onCardClick);
++      window.removeEventListener('pageshow', onPageShow);
+       window.removeEventListener('scroll', onScroll);
+       footer?.clear();
+       observer.disconnect();
+diff --git a/src/scripts/card-transition.ts b/src/scripts/card-transition.ts
+new file mode 100644
+index 0000000..e3b7be7
+--- /dev/null
++++ b/src/scripts/card-transition.ts
+@@ -0,0 +1,41 @@
++import { projectSlugFromPath } from './project-path';
++
++interface PageSwapEvent extends Event {
++  viewTransition?: { finished: Promise<unknown> } | null;
++  activation?: { entry?: { url?: string } | null } | null;
++}
++
++const NAME_COVER = 'project-cover';
++const NAME_TITLE = 'project-title';
++
++function clearNames(): void {
++  document
++    .querySelectorAll<HTMLElement>('.sp-card-cover, .sp-card-title')
++    .forEach((el) => el.style.removeProperty('view-transition-name'));
++}
++
++window.addEventListener('pageswap', (raw) => {
++  const event = raw as PageSwapEvent;
++  const transition = event.viewTransition;
++  if (!transition) return;
++  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
++  const url = event.activation?.entry?.url;
++  if (!url) return;
++  const slug = projectSlugFromPath(new URL(url).pathname);
++  if (!slug) return;
++  const link = document.querySelector<HTMLElement>(
++    `a.sp-card-link[href="/projects/${slug}"]`,
++  );
++  const card = link?.closest<HTMLElement>('.sp-card');
++  if (!card) return;
++  clearNames();
++  card
++    .querySelector<HTMLElement>('.sp-card-cover')
++    ?.style.setProperty('view-transition-name', NAME_COVER);
++  card
++    .querySelector<HTMLElement>('.sp-card-title')
++    ?.style.setProperty('view-transition-name', NAME_TITLE);
++  void transition.finished.finally(clearNames);
++});
++
++window.addEventListener('pageshow', clearNames);
+diff --git a/src/scripts/palette.ts b/src/scripts/palette.ts
+index 764b00b..90c3064 100644
+--- a/src/scripts/palette.ts
++++ b/src/scripts/palette.ts
+@@ -106,7 +106,13 @@ function run(option: HTMLElement): void {
+     );
+     if (link) link.click();
+     else location.assign('/#' + value);
+-  } else if (action === 'project' || action === 'link') {
++  } else if (action === 'project') {
++    const card = document.querySelector<HTMLElement>(
++      'a.sp-card-link[href="/projects/' + value + '"]',
++    );
++    if (card) card.click();
++    else if (href) location.assign(href);
++  } else if (action === 'link') {
+     if (href) location.assign(href);
+   } else if (action === 'run-all') {
+     getControls()?.runAll();
+diff --git a/src/scripts/project-path.ts b/src/scripts/project-path.ts
+new file mode 100644
+index 0000000..413d7bb
+--- /dev/null
++++ b/src/scripts/project-path.ts
+@@ -0,0 +1,6 @@
++const PROJECT_PATH = /^\/projects\/([a-z0-9-]+)\/?$/;
++
++export function projectSlugFromPath(pathname: string): string | null {
++  const match = PROJECT_PATH.exec(pathname);
++  return match ? match[1] : null;
++}
+diff --git a/src/strings.ts b/src/strings.ts
+index 7cdce22..15b9458 100644
+--- a/src/strings.ts
++++ b/src/strings.ts
+@@ -136,6 +136,7 @@ export const buildStrings = {
+   complete: (total: number, seconds: string) =>
+     `✔ Build complete: ${total} sections in ${seconds}s`,
+   reducedReady: '✔ Ready · motion reduced',
++  openCall: (slug: string) => `open("${slug}");`,
+   prompt: '❯',
+   collapsedGlyph: '❯_',
+   sectionLabels: {
+diff --git a/src/styles/page-transition.css b/src/styles/page-transition.css
+new file mode 100644
+index 0000000..10af9df
+--- /dev/null
++++ b/src/styles/page-transition.css
+@@ -0,0 +1,17 @@
++@media (prefers-reduced-motion: no-preference) {
++  @view-transition {
++    navigation: auto;
++  }
++
++  ::view-transition-group(*) {
++    animation-duration: var(--page-transition-ms);
++  }
++
++  .sp-project-cover {
++    view-transition-name: project-cover;
++  }
++
++  .sp-project-title {
++    view-transition-name: project-title;
++  }
++}
+diff --git a/src/styles/tokens.css b/src/styles/tokens.css
+index c3c5db9..bd6f1d6 100644
+--- a/src/styles/tokens.css
++++ b/src/styles/tokens.css
+@@ -105,6 +105,7 @@
+   --measure: 68ch;
+   --nav-height: 64px;
+   --dock-height: 44px;
++  --page-transition-ms: 300ms;
+   --dock-width: 560px;
+   --window-bar: 36px;
+   --grain-opacity: 0.05;

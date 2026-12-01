@@ -1,0 +1,314 @@
+diff --git a/src/components/build/BootTerminal.ts b/src/components/build/BootTerminal.ts
+index 21747a0..3305896 100644
+--- a/src/components/build/BootTerminal.ts
++++ b/src/components/build/BootTerminal.ts
+@@ -1,12 +1,18 @@
+ import { buildStrings } from '../../strings';
+ import { createCommandLine } from './CommandLine';
+ import { createLogLine } from './LogLine';
++import type { LogLevel } from './LogLine';
+ import { h } from './dom';
+ 
++export interface BootLog {
++  text: string;
++  level: LogLevel;
++}
++
+ export interface BootTerminal {
+   el: HTMLDivElement;
+   setCommand(command: string, chars: number, cursor: boolean): void;
+-  setLogs(lines: string[]): void;
++  setLogs(lines: BootLog[]): void;
+   setFold(progress: number, to: DOMRect | null): void;
+   setVisible(visible: boolean): void;
+ }
+@@ -34,11 +40,11 @@ export function createBootTerminal(): BootTerminal {
+     el,
+     setCommand: command.set,
+     setLogs(lines) {
+-      const key = lines.join('\n');
++      const key = lines.map((l) => `${l.level}:${l.text}`).join('\n');
+       if (key === logKey) return;
+       logKey = key;
+       logs.replaceChildren(
+-        ...lines.map((line) => createLogLine('info', line).el),
++        ...lines.map((entry) => createLogLine(entry.level, entry.text).el),
+       );
+     },
+     setFold(progress, to) {
+diff --git a/src/components/build/BuildWindow.ts b/src/components/build/BuildWindow.ts
+index 7949e01..bf35262 100644
+--- a/src/components/build/BuildWindow.ts
++++ b/src/components/build/BuildWindow.ts
+@@ -22,6 +22,7 @@ export function createBuildWindow(
+   file: string,
+   section: string,
+   onSkip?: () => void,
++  onClose?: () => void,
+ ): BuildWindow {
+   const el = h('div', 'sp-window', {
+     'aria-hidden': 'true',
+@@ -34,7 +35,19 @@ export function createBuildWindow(
+   const chrome = h('div', 'sp-window-chrome');
+   const bar = h('div', 'sp-window-bar');
+   const dots = h('div', 'sp-dots');
+-  for (let i = 0; i < 3; i++) dots.append(h('span', 'sp-dot'));
++  for (let i = 0; i < 3; i++) {
++    const dot = h(
++      'span',
++      i === 0 && onClose ? 'sp-dot sp-dot-close' : 'sp-dot',
++    );
++    if (i === 0 && onClose) {
++      dot.addEventListener('click', (event) => {
++        event.stopPropagation();
++        onClose();
++      });
++    }
++    dots.append(dot);
++  }
+   const name = h('span', 'sp-window-file');
+   name.textContent = file;
+   bar.append(dots, name);
+diff --git a/src/components/build/Toast.ts b/src/components/build/Toast.ts
+new file mode 100644
+index 0000000..dbd0c78
+--- /dev/null
++++ b/src/components/build/Toast.ts
+@@ -0,0 +1,23 @@
++import { createLogLine } from './LogLine';
++import type { LogLevel } from './LogLine';
++import { h } from './dom';
++
++export interface Toast {
++  el: HTMLDivElement;
++  setOpacity(value: number): void;
++}
++
++export function createToast(level: LogLevel, text: string): Toast {
++  const el = h('div', 'sp-toast', { 'aria-hidden': 'true' });
++  el.append(createLogLine(level, text).el);
++  let last = -1;
++  return {
++    el,
++    setOpacity(value) {
++      if (value === last) return;
++      last = value;
++      el.style.opacity = String(value);
++      el.style.transform = `translateY(${(1 - value) * 8}px)`;
++    },
++  };
++}
+diff --git a/src/runtime/layer-timing.ts b/src/runtime/layer-timing.ts
+index 228c45c..0804e53 100644
+--- a/src/runtime/layer-timing.ts
++++ b/src/runtime/layer-timing.ts
+@@ -13,6 +13,10 @@ export const WINDOW_CLOSE_MS = 300;
+ export const SPINNER_FRAME_MS = 80;
+ export const DOCK_LOG_HOLD_MS = 100;
+ export const WINDOW_OPEN_MS = 280;
++export const COFFEE_ODDS = 0.05;
++export const TOAST_MS = 2500;
++export const TOAST_IN_MS = 150;
++export const TOAST_OUT_MS = 250;
+ 
+ type WindowTimes = Pick<Timeline, 'windowEnd' | 'buildStart' | 'createdAt'>;
+ 
+@@ -40,9 +44,24 @@ export function dockLogEnd(windowEnd: number, enterAt: number): number {
+   return Math.max(windowEnd, enterAt + DOCK_LOG_HOLD_MS);
+ }
+ 
+-export function bootLogCount(t: number, enterAt: number): number {
++export function bootLogCount(t: number, enterAt: number, extra = 0): number {
+   if (t < enterAt) return 0;
+-  return Math.min(2, 1 + Math.floor((t - enterAt) / BOOT_LOG_GAP_MS));
++  return Math.min(
++    2 + extra,
++    1 + extra + Math.floor((t - enterAt) / BOOT_LOG_GAP_MS),
++  );
++}
++
++export function coffeeSelected(roll: number): boolean {
++  return roll >= 0 && roll < COFFEE_ODDS;
++}
++
++export function toastOpacity(elapsed: number): number {
++  if (elapsed >= TOAST_MS) return 0;
++  return Math.min(
++    progressBetween(elapsed, 0, TOAST_IN_MS),
++    1 - progressBetween(elapsed, TOAST_MS - TOAST_OUT_MS, TOAST_MS),
++  );
+ }
+ 
+ export function stepIndexAt(t: number, steps: { start: number }[]): number {
+diff --git a/src/runtime/layer.ts b/src/runtime/layer.ts
+index e0d6d78..ceeb8e3 100644
+--- a/src/runtime/layer.ts
++++ b/src/runtime/layer.ts
+@@ -4,6 +4,7 @@ import { createCommandDock } from '../components/build/CommandDock';
+ import type { DockAction } from '../components/build/CommandDock';
+ import { createFooterBuild } from '../components/build/FooterBuild';
+ import { createPendingOutline } from '../components/build/PendingOutline';
++import { createToast } from '../components/build/Toast';
+ import type { Speed } from '../scripts/build-mode';
+ import { OPEN_PALETTE_EVENT } from '../scripts/palette-events';
+ import { projectSlugFromPath } from '../scripts/project-path';
+@@ -12,7 +13,9 @@ import type { Clock } from './clock';
+ import { doneCollapsed, hintPulsing, skipHeld } from './controls-timing';
+ import {
+   BOOT_NAV_AT_MS,
++  TOAST_MS,
+   bootLogCount,
++  coffeeSelected,
+   commandEnterAt,
+   dockLogEnd,
+   foldProgress,
+@@ -23,6 +26,7 @@ import {
+   openCallDuration,
+   spinnerFrame,
+   stepIndexAt,
++  toastOpacity,
+   windowCloseProgress,
+   windowCommandChars,
+   windowOpenProgress,
+@@ -80,8 +84,17 @@ interface Slot {
+   counted: boolean;
+ }
+ 
++let firstLayer = true;
++
+ export function createBuildLayer(options: LayerOptions): BuildLayer {
+   const { sections, timelines, actions } = options;
++  const coffee =
++    firstLayer &&
++    !options.ready &&
++    options.speed !== 'inf' &&
++    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
++    coffeeSelected(Math.random());
++  firstLayer = false;
+   const root = document.createElement('div');
+   root.className = 'sp-build-layer';
+   root.setAttribute('data-build-layer', '');
+@@ -167,6 +180,8 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+   let currentSpeed: Speed = options.speed;
+   let leaving = false;
+   let cancelLeave: (() => void) | null = null;
++  let toast: ReturnType<typeof createToast> | null = null;
++  let cancelToast: (() => void) | null = null;
+   let restoreDock: (() => void) | null = null;
+   let savedUiMode: Ui = 'none';
+ 
+@@ -290,12 +305,43 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+   });
+   placeAll();
+ 
++  const clearToast = () => {
++    cancelToast?.();
++    cancelToast = null;
++    toast?.el.remove();
++    toast = null;
++  };
++
++  const showToast = () => {
++    clearToast();
++    const next = createToast('warn', buildStrings.windowClosed);
++    toast = next;
++    root.append(next.el);
++    const start = options.clock.now();
++    const render = (now: number) => {
++      const elapsed = now - start;
++      if (elapsed >= TOAST_MS) {
++        clearToast();
++        return;
++      }
++      next.setOpacity(toastOpacity(elapsed));
++    };
++    render(start);
++    cancelToast = options.clock.onFrame(render);
++  };
++
++  const closeFromDot = () => {
++    actions.skip();
++    showToast();
++  };
++
+   const ensureWindow = (slot: Slot): Win => {
+     if (slot.win) return slot.win;
+     const win = createBuildWindow(
+       slot.timeline.file,
+       slot.timeline.section,
+       actions.skip,
++      closeFromDot,
+     );
+     slot.win = win;
+     root.append(win.el);
+@@ -420,9 +466,15 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+           boot.setCommand(tl.command, typedChars(t, tl.command), true);
+           boot.setLogs(
+             [
+-              buildStrings.initializing,
+-              buildStrings.openingFile(tl.file),
+-            ].slice(0, bootLogCount(t, enterAt)),
++              { text: buildStrings.initializing, level: 'info' as const },
++              ...(coffee
++                ? [{ text: buildStrings.coffeeLow, level: 'warn' as const }]
++                : []),
++              {
++                text: buildStrings.openingFile(tl.file),
++                level: 'info' as const,
++              },
++            ].slice(0, bootLogCount(t, enterAt, coffee ? 1 : 0)),
+           );
+           const fold = foldProgress(t, tl);
+           if (fold > 0 && !leaving) {
+@@ -517,6 +569,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       cancelUi = null;
+       cancelLeave?.();
+       cancelLeave = null;
++      clearToast();
+       document.removeEventListener('click', onCardClick);
+       window.removeEventListener('pageshow', onPageShow);
+       window.removeEventListener('scroll', onScroll);
+diff --git a/src/strings.ts b/src/strings.ts
+index 207efbe..78c39d3 100644
+--- a/src/strings.ts
++++ b/src/strings.ts
+@@ -132,6 +132,8 @@ export const buildStrings = {
+         ? 'Build speed: 2×. Switch to instant'
+         : 'Build speed: 1×. Switch to 2×',
+   initializing: 'Initializing application...',
++  coffeeLow: 'Coffee level low',
++  windowClosed: 'Window closed. Building anyway...',
+   openingFile: (file: string) => `Opening ${file}...`,
+   readingFile: (file: string) => `Reading ${file}...`,
+   fetchingProjects: (count: number) => `Fetching projects... ${count} found`,
+diff --git a/src/styles/build-layer.css b/src/styles/build-layer.css
+index fc71c66..73dca02 100644
+--- a/src/styles/build-layer.css
++++ b/src/styles/build-layer.css
+@@ -144,6 +144,26 @@
+   pointer-events: none;
+ }
+ 
++.sp-toast {
++  position: fixed;
++  bottom: calc(
++    max(var(--space-6), env(safe-area-inset-bottom)) + var(--dock-height) +
++      var(--space-2)
++  );
++  left: 0;
++  right: 0;
++  margin-inline: auto;
++  width: min(var(--dock-width), calc(100vw - var(--space-8)));
++  box-sizing: border-box;
++  padding: 0 var(--space-4);
++  pointer-events: none;
++  opacity: 0;
++}
++
++.sp-dot-close {
++  cursor: pointer;
++}
++
+ .sp-dock[data-state='hidden'] {
+   opacity: 0;
+ }

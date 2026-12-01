@@ -1,0 +1,43 @@
+{
+  "run_id": "92ddd9f9-ff16-48dd-8e9e-5acc1317c9f3",
+  "attempt": 1,
+  "tier": "unit",
+  "framework": "vitest+playwright",
+  "outcome": "PASSED",
+  "duration_ms": 1269883,
+  "counts": {
+    "passed": 1049,
+    "failed": 0,
+    "skipped": 0,
+    "total": 1049
+  },
+  "failures": [],
+  "coverage": null,
+  "suites": {
+    "check": "0 errors, 0 warnings, 0 hints (199 files)",
+    "vitest": {
+      "passed": 611,
+      "failed": 0,
+      "skipped": 0,
+      "total": 611
+    },
+    "playwright": {
+      "passed": 438,
+      "failed": 0,
+      "skipped": 0,
+      "total": 438
+    }
+  },
+  "artifacts": {
+    "junit_xml": [
+      "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-vitest.xml",
+      "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit-e2e.xml"
+    ],
+    "stdout": [
+      "stdout-build-check.log",
+      "stdout-vitest.log",
+      "stdout-e2e.log"
+    ]
+  },
+  "generated_at": "2026-11-27T23:14:05.068Z"
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "478cc955-8157-44b1-89af-2fce36c106a3",
+  "attempt": 1,
+  "tier": "e2e",
+  "framework": "playwright",
+  "outcome": "PASSED",
+  "duration_ms": 852276,
+  "counts": {
+    "passed": 480,
+    "failed": 0,
+    "skipped": 0,
+    "total": 480
+  },
+  "failures": [],
+  "coverage": null,
+  "artifacts": {
+    "junit_xml": "C:\\repos\\site-pro\\PRPs\\reports\\stage-5-extras\\attempts\\1\\junit.xml"
+  },
+  "generated_at": "2026-11-28T01:34:45.150Z"
+}

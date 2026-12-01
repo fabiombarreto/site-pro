@@ -1,0 +1,55 @@
+{
+  "halts": [
+    {
+      "outcome": "FAILED_IMPLEMENT_DISPUTE_UPHELD_TEST_WRONG",
+      "phase_N": 1,
+      "halting_stage": "implement",
+      "underlying_halt_ref": "PRPs/reports/stage-5-extras/phase-1/halt.json",
+      "resolution": {
+        "resolved_at": "2026-11-27T21:48:06.144Z",
+        "steps": [
+          "/relay-write-test with the dispute as prior_feedback: SUITE_DRAFT_WRITTEN, theme.spec.ts recorded as EXISTING_TEST_UPDATED",
+          "/relay-test-write-review: APPROVED (vitest 579, e2e 416)",
+          "suite snapshot tree 6011df6 (base + approved tests) as the supplied diff base",
+          "/relay-implement re-run: code-review APPROVED, docs-sync APPROVED, D8 applied"
+        ],
+        "note": "re-running /relay-execute does not re-pick an in-progress row, so the same orchestrator session finished phase 1 after the recovery"
+      }
+    },
+    {
+      "outcome": "FAILED_IMPLEMENT_DISPUTE_UPHELD_TEST_WRONG",
+      "phase_N": 4,
+      "halting_stage": "implement",
+      "underlying_halt_ref": "PRPs/reports/stage-5-extras/phase-4/halt.json",
+      "resolution": {
+        "resolved_at": "2026-11-28T00:44:10.768Z",
+        "steps": [
+          "/relay-write-test with the dispute as prior_feedback: SUITE_DRAFT_WRITTEN, subpages-axe /nope recorded as EXISTING_TEST_UPDATED",
+          "/relay-test-write-review: APPROVED (vitest 639, e2e 462)",
+          "suite snapshot tree 557198f (base + approved tests) as the supplied diff base",
+          "/relay-implement re-run: code-review APPROVED, docs-sync APPROVED, D8 applied"
+        ]
+      }
+    },
+    {
+      "outcome": "FAILED_ORCHESTRATOR_TIME_BUDGET_EXCEEDED",
+      "phases_completed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "partial_state_note": "Source PRD Implementation Phases table reflects phase states at the time of timeout across the five-state lifecycle (pending / in-progress / implemented / tested / complete). A row left at in-progress, implemented, or tested names exactly how far that phase got; remaining pending rows can be retried.",
+      "manual_recovery": "re-invoke /relay-execute C:/repos/site-pro/PRPs/prds/stage-5-extras.prd.md; picks up at next pending row with satisfied dependencies",
+      "worktree_attempted": true,
+      "worktree_succeeded": true,
+      "fallback_reason": null,
+      "resolution": {
+        "resolved_at": "2026-11-28T00:51:07.742Z",
+        "steps": [
+          "re-invoked /relay-execute (session 2), which picks up at row 5"
+        ]
+      }
+    }
+  ]
+}

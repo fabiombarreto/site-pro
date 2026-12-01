@@ -1,0 +1,22 @@
+{
+  "steps_attempted": [
+    "worktree_remove",
+    "branch_delete_local",
+    "branch_delete_remote",
+    "worktree_prune"
+  ],
+  "steps_succeeded": [
+    "branch_delete_local",
+    "branch_delete_remote",
+    "worktree_prune"
+  ],
+  "step_failed": "worktree_remove",
+  "error": "error: failed to delete 'C:/repos/site-pro/.worktrees/stage-5-extras': Directory not empty",
+  "note": "git unregistered the worktree (git worktree list shows only main), but Windows left files on disk (node_modules, dist outputs, playwright-report, test-results and some tracked files); the folder is now an unregistered, ignored directory like .worktrees/stage-4-sections-effects/",
+  "manual_recovery_steps": [
+    "Check: git worktree list (only main is listed)",
+    "Close any process holding files under .worktrees/stage-5-extras (editor, preview server, terminal)",
+    "Delete the folder by hand, for example in PowerShell: Remove-Item -Recurse -Force C:\repossite-pro.worktreesstage-5-extras",
+    "Then: git worktree prune"
+  ]
+}

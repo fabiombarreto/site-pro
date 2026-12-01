@@ -1,0 +1,40 @@
+{
+  "run_id": "92ddd9f9-ff16-48dd-8e9e-5acc1317c9f3",
+  "reviewed_at": "2026-11-27T23:15:00.557Z",
+  "base_branch": "main",
+  "verdict": "APPROVED",
+  "analyzed_files": 13,
+  "concerns": [],
+  "notes": [
+    {
+      "type": "scan_path",
+      "path": "pathspec"
+    },
+    {
+      "type": "untracked_test_files",
+      "files": [
+        "tests/e2e/card-project-page-bfcache.spec.ts",
+        "tests/e2e/card-project-page.spec.ts",
+        "tests/e2e/support/card-path.ts",
+        "tests/unit/card-project-page.test.ts"
+      ]
+    },
+    "coverage baseline unavailable (no PRPs/reports/coverage-baseline.json); weakening detection limited to structural checks",
+    {
+      "type": "accepted_update",
+      "file": "tests/e2e/behavior-gaps.spec.ts",
+      "function": "AC-11 real card click",
+      "classification": "EXISTING_TEST_UPDATED"
+    },
+    {
+      "type": "accepted_removal",
+      "file": "tests/e2e/controls-done-replay.spec.ts",
+      "classification": "EXISTING_TEST_UPDATED"
+    },
+    {
+      "type": "accepted_removal",
+      "file": "tests/unit/page-navigation.test.ts",
+      "classification": "EXISTING_TEST_UPDATED"
+    }
+  ]
+}

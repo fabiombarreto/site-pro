@@ -1,0 +1,1036 @@
+diff --git a/src/components/build/CommandDock.ts b/src/components/build/CommandDock.ts
+index 5363567..6a5c044 100644
+--- a/src/components/build/CommandDock.ts
++++ b/src/components/build/CommandDock.ts
+@@ -15,7 +15,7 @@ export type DockState =
+   | 'reduced'
+   | 'collapsed';
+ 
+-export type DockAction = 'skip' | 'speed' | 'replay' | 'play' | 'expand';
++export type DockAction = 'skip' | 'speed' | 'replay' | 'play' | 'palette';
+ 
+ export interface CommandDock {
+   el: HTMLDivElement;
+@@ -41,7 +41,7 @@ const VISIBLE: Record<DockState, DockAction[]> = {
+   idle: ['speed'],
+   done: ['replay'],
+   reduced: ['play'],
+-  collapsed: ['expand'],
++  collapsed: ['palette'],
+ };
+ 
+ export function createCommandDock(options: {
+@@ -85,10 +85,10 @@ export function createCommandDock(options: {
+     ),
+     replay: makeButton('replay', buildStrings.replay, buildStrings.replayLabel),
+     play: makeButton('play', buildStrings.play, buildStrings.playLabel),
+-    expand: makeButton(
+-      'expand',
++    palette: makeButton(
++      'palette',
+       buildStrings.collapsedGlyph,
+-      buildStrings.expandLabel,
++      buildStrings.paletteLabel,
+       ' sp-dock-fab',
+     ),
+   };
+diff --git a/src/components/page/CommandPalette.css b/src/components/page/CommandPalette.css
+new file mode 100644
+index 0000000..fa8f090
+--- /dev/null
++++ b/src/components/page/CommandPalette.css
+@@ -0,0 +1,152 @@
++.sp-palette {
++  position: fixed;
++  inset: 15vh auto auto 50%;
++  transform: translateX(-50%);
++  box-sizing: border-box;
++  margin: 0;
++  padding: 0;
++  width: min(560px, calc(100vw - var(--space-8)));
++  max-height: 70vh;
++  overflow: hidden;
++  border: 1px solid var(--border);
++  border-radius: var(--radius-lg);
++  background: var(--bg-overlay);
++  color: var(--fg);
++  box-shadow: var(--shadow-window);
++  -webkit-backdrop-filter: blur(16px) saturate(140%);
++  backdrop-filter: blur(16px) saturate(140%);
++}
++
++.sp-palette:not([open]) {
++  display: none;
++}
++
++.sp-palette[open] {
++  display: flex;
++  flex-direction: column;
++}
++
++.sp-palette::backdrop {
++  background: color-mix(in srgb, var(--bg) 55%, transparent);
++}
++
++.sp-palette-input {
++  box-sizing: border-box;
++  width: 100%;
++  padding: var(--space-4) var(--space-6);
++  border: 0;
++  border-bottom: 1px solid var(--border);
++  border-radius: 0;
++  background: transparent;
++  color: var(--fg);
++  font-family: inherit;
++}
++
++.sp-palette-input::placeholder {
++  color: var(--fg-muted);
++}
++
++.sp-palette-list {
++  margin: 0;
++  padding: var(--space-2);
++  overflow-y: auto;
++  list-style: none;
++}
++
++.sp-palette-option {
++  padding: var(--space-3) var(--space-4);
++  border-radius: var(--radius-sm);
++  color: var(--fg-muted);
++  cursor: pointer;
++}
++
++.sp-palette-option[aria-selected='true'] {
++  background: var(--bg-hover);
++  color: var(--fg);
++}
++
++.sp-palette-option[hidden],
++.sp-palette-empty[hidden],
++.sp-palette-list[hidden] {
++  display: none;
++}
++
++.sp-palette-empty {
++  margin: 0;
++  padding: var(--space-6);
++  color: var(--fg-muted);
++}
++
++.sp-palette-status {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  margin: -1px;
++  padding: 0;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++  border: 0;
++}
++
++.sp-shortcuts {
++  padding: var(--space-6);
++}
++
++.sp-shortcuts-title {
++  margin: 0 0 var(--space-4);
++}
++
++.sp-shortcuts-list {
++  margin: 0 0 var(--space-6);
++}
++
++.sp-shortcuts-row {
++  display: flex;
++  align-items: baseline;
++  gap: var(--space-4);
++  padding: var(--space-2) 0;
++}
++
++.sp-shortcuts-row dt {
++  flex: 0 0 8em;
++}
++
++.sp-shortcuts-row dd {
++  margin: 0;
++  color: var(--fg-muted);
++}
++
++.sp-shortcuts kbd {
++  font-family: var(--font-mono);
++  font-size: var(--mono-xs);
++  color: var(--fg);
++}
++
++.sp-kbd-apple {
++  display: none;
++}
++
++html[data-platform='apple'] .sp-kbd-ctrl {
++  display: none;
++}
++
++html[data-platform='apple'] .sp-kbd-apple {
++  display: inline;
++}
++
++@media (prefers-reduced-transparency: reduce) {
++  .sp-palette {
++    background: var(--bg-raised);
++    -webkit-backdrop-filter: none;
++    backdrop-filter: none;
++  }
++}
++
++@supports not (
++  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
++) {
++  .sp-palette {
++    background: var(--bg-raised);
++  }
++}
+diff --git a/src/components/page/CommandPalette.tsx b/src/components/page/CommandPalette.tsx
+new file mode 100644
+index 0000000..e2d0fba
+--- /dev/null
++++ b/src/components/page/CommandPalette.tsx
+@@ -0,0 +1,56 @@
++import './CommandPalette.css';
++import type { PaletteCommand } from '../../sections/palette-commands';
++import { strings } from '../../strings';
++
++interface CommandPaletteProps {
++  commands: readonly PaletteCommand[];
++}
++
++export function CommandPalette({
++  commands,
++}: CommandPaletteProps): React.JSX.Element {
++  return (
++    <dialog
++      id="command-palette"
++      className="sp-palette"
++      aria-label={strings.palette.title}
++    >
++      <input
++        id="palette-input"
++        className="sp-palette-input text-md"
++        type="text"
++        role="combobox"
++        aria-expanded="false"
++        aria-controls="palette-listbox"
++        aria-autocomplete="list"
++        aria-label={strings.palette.inputLabel}
++        placeholder={strings.palette.placeholder}
++        autoComplete="off"
++        spellCheck={false}
++      />
++      <ul
++        id="palette-listbox"
++        className="sp-palette-list"
++        role="listbox"
++        aria-label={strings.palette.listLabel}
++      >
++        {commands.map((command, index) => (
++          <li
++            key={command.id}
++            role="option"
++            id={`palette-option-${index}`}
++            aria-selected="false"
++            className="sp-palette-option text-sm"
++            data-action={command.action}
++            data-value={command.value}
++            data-href={command.href}
++          >
++            <span className="sp-palette-label">{command.label}</span>
++          </li>
++        ))}
++      </ul>
++      <p className="sp-palette-empty text-sm" hidden />
++      <div className="sp-palette-status" role="status" aria-live="polite" />
++    </dialog>
++  );
++}
+diff --git a/src/components/page/NavBar.css b/src/components/page/NavBar.css
+index 8a019a2..a71f951 100644
+--- a/src/components/page/NavBar.css
++++ b/src/components/page/NavBar.css
+@@ -165,3 +165,50 @@
+     background: var(--bg-raised);
+   }
+ }
++
++/* The Command Palette button: JS-only, shown from first paint once the head script marks the root. */
++.sp-cmdk {
++  display: none;
++}
++
++html[data-has-js] .sp-cmdk {
++  display: inline-flex;
++}
++
++.sp-cmdk {
++  box-sizing: border-box;
++  height: 36px;
++  align-items: center;
++  padding: 0 var(--space-3);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-sm);
++  background: transparent;
++  color: var(--fg-muted);
++  font-family: var(--font-mono);
++  font-size: var(--mono-xs);
++  cursor: pointer;
++  transition:
++    background-color 150ms,
++    color 150ms;
++}
++
++.sp-cmdk:hover {
++  background: var(--bg-hover);
++  color: var(--fg);
++}
++
++.sp-cmdk-key::before {
++  content: attr(data-key);
++}
++
++.sp-cmdk-apple {
++  display: none;
++}
++
++html[data-platform='apple'] .sp-cmdk-ctrl {
++  display: none;
++}
++
++html[data-platform='apple'] .sp-cmdk-apple {
++  display: inline;
++}
+diff --git a/src/components/page/NavBar.tsx b/src/components/page/NavBar.tsx
+index 6528fa2..ba003ba 100644
+--- a/src/components/page/NavBar.tsx
++++ b/src/components/page/NavBar.tsx
+@@ -46,6 +46,28 @@ export function NavBar({
+           ))}
+         </nav>
+         <div className="sp-nav-actions">
++          <button
++            type="button"
++            className="sp-cmdk"
++            data-palette-open
++            aria-label={strings.palette.navButtonLabel(
++              strings.palette.ctrlKeyLabel,
++            )}
++            aria-keyshortcuts="Control+K"
++          >
++            {/* The visible key label is generated content (data-key) so axe's label-content-name-mismatch,
++                which strips punctuation from visible text, does not reject the name "Command palette (Ctrl K)". */}
++            <span
++              className="sp-cmdk-key sp-cmdk-ctrl"
++              data-key={strings.palette.ctrlKeyLabel}
++              aria-hidden="true"
++            />
++            <span
++              className="sp-cmdk-key sp-cmdk-apple"
++              data-key={strings.palette.appleKeyLabel}
++              aria-hidden="true"
++            />
++          </button>
+           <ThemeToggle />
+           <IconLink
+             href={githubHref}
+diff --git a/src/components/page/ShortcutsDialog.tsx b/src/components/page/ShortcutsDialog.tsx
+new file mode 100644
+index 0000000..abe5e25
+--- /dev/null
++++ b/src/components/page/ShortcutsDialog.tsx
+@@ -0,0 +1,53 @@
++import './CommandPalette.css';
++import { strings } from '../../strings';
++
++export function ShortcutsDialog(): React.JSX.Element {
++  const kbd = strings.shortcuts.kbd;
++  const items = strings.shortcuts.items;
++  return (
++    <dialog
++      id="shortcuts-dialog"
++      className="sp-palette sp-shortcuts"
++      aria-labelledby="shortcuts-title"
++    >
++      {/* A paragraph, not a heading: the page keeps exactly one h2 per section. */}
++      <p id="shortcuts-title" className="sp-shortcuts-title text-xl">
++        {strings.shortcuts.title}
++      </p>
++      <dl className="sp-shortcuts-list text-sm">
++        <div className="sp-shortcuts-row">
++          <dt>
++            <kbd>{kbd.skip}</kbd>
++          </dt>
++          <dd>{items[0].label}</dd>
++        </div>
++        <div className="sp-shortcuts-row">
++          <dt>
++            <kbd>{kbd.runAll}</kbd>
++          </dt>
++          <dd>{items[1].label}</dd>
++        </div>
++        <div className="sp-shortcuts-row">
++          <dt>
++            <kbd className="sp-kbd-ctrl">{kbd.paletteCtrl}</kbd>
++            <kbd className="sp-kbd-apple">{kbd.paletteApple}</kbd>
++          </dt>
++          <dd>{items[2].label}</dd>
++        </div>
++        <div className="sp-shortcuts-row">
++          <dt>
++            <kbd>{kbd.help}</kbd>
++          </dt>
++          <dd>{items[3].label}</dd>
++        </div>
++      </dl>
++      <button
++        type="button"
++        className="sp-palette-close sp-btn sp-btn-secondary text-sm"
++        data-shortcuts-close
++      >
++        {strings.shortcuts.close}
++      </button>
++    </dialog>
++  );
++}
+diff --git a/src/layouts/Base.astro b/src/layouts/Base.astro
+index 0c97616..6e943e3 100644
+--- a/src/layouts/Base.astro
++++ b/src/layouts/Base.astro
+@@ -5,6 +5,7 @@ import '../styles/base.css';
+ import { SPEED_STORAGE_KEY, WATCHDOG_MS } from '../scripts/build-mode';
+ import { THEME_STORAGE_KEY } from '../scripts/theme';
+ import { strings } from '../strings';
++import Dialogs from './Dialogs.astro';
+ 
+ interface Props {
+   title: string;
+@@ -31,6 +32,14 @@ const { title, description, build = false } = Astro.props;
+         document.documentElement.setAttribute('data-theme', theme);
+         document.documentElement.style.colorScheme =
+           theme === 'daylight' ? 'light' : 'dark';
++        document.documentElement.setAttribute('data-has-js', '');
++        // Keep in sync with isApplePlatform in src/scripts/platform.ts.
++        const platform =
++          (navigator.userAgentData && navigator.userAgentData.platform) ||
++          navigator.platform ||
++          '';
++        if (/mac|iphone|ipad|ipod/i.test(platform))
++          document.documentElement.setAttribute('data-platform', 'apple');
+       })();
+     </script>
+     {build && <script
+@@ -88,9 +97,12 @@ const { title, description, build = false } = Astro.props;
+       {strings.skipLink}
+     </a>
+     <slot />
++    <Dialogs home={build} />
+     <script>
+       import '../scripts/theme-toggle';
+       import '../scripts/nav';
++      import '../scripts/palette';
++      import '../scripts/shortcuts';
+     </script>
+   </body>
+ </html>
+diff --git a/src/layouts/Dialogs.astro b/src/layouts/Dialogs.astro
+new file mode 100644
+index 0000000..a64c8f3
+--- /dev/null
++++ b/src/layouts/Dialogs.astro
+@@ -0,0 +1,25 @@
++---
++import { getCollection } from 'astro:content';
++import { CommandPalette } from '../components/page/CommandPalette';
++import { ShortcutsDialog } from '../components/page/ShortcutsDialog';
++import { buildCommands } from '../sections/palette-commands';
++import { loadSiteChrome } from '../sections/site-chrome';
++
++interface Props {
++  home: boolean;
++}
++
++const { home } = Astro.props;
++const { links } = await loadSiteChrome();
++const projects = (await getCollection('projects')).sort(
++  (a, b) => a.data.order - b.data.order,
++);
++const commands = buildCommands({
++  home,
++  projects: projects.map((p) => ({ slug: p.id, title: p.data.title })),
++  links,
++});
++---
++
++<CommandPalette commands={commands} />
++<ShortcutsDialog />
+diff --git a/src/runtime/layer.ts b/src/runtime/layer.ts
+index 1500916..4f0ac93 100644
+--- a/src/runtime/layer.ts
++++ b/src/runtime/layer.ts
+@@ -5,6 +5,7 @@ import type { DockAction } from '../components/build/CommandDock';
+ import { createFooterBuild } from '../components/build/FooterBuild';
+ import { createPendingOutline } from '../components/build/PendingOutline';
+ import type { Speed } from '../scripts/build-mode';
++import { OPEN_PALETTE_EVENT } from '../scripts/palette-events';
+ import { buildStrings } from '../strings';
+ import type { Clock } from './clock';
+ import { doneCollapsed, hintPulsing, skipHeld } from './controls-timing';
+@@ -86,7 +87,6 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+ 
+   const html = document.documentElement;
+   const nav = document.querySelector<HTMLElement>('.sp-nav');
+-  let lastDoneText = '';
+   const dock = createCommandDock({
+     speed: options.speed,
+     onAction(action: DockAction) {
+@@ -94,7 +94,7 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       else if (action === 'speed') actions.cycleSpeed();
+       else if (action === 'replay') actions.replay();
+       else if (action === 'play') actions.play();
+-      else reopen();
++      else document.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT));
+     },
+   });
+   root.append(dock.el);
+@@ -161,12 +161,6 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+   let lastUiNow = 0;
+   let cancelUi: (() => void) | null = null;
+ 
+-  function reopen() {
+-    dock.setState('done');
+-    dock.setDone(lastDoneText);
+-    armUi('collapse');
+-  }
+-
+   function onUiFrame(now: number) {
+     const dt = Math.min(Math.max(now - lastUiNow, 0), 50);
+     lastUiNow = now;
+@@ -427,9 +421,9 @@ export function createBuildLayer(options: LayerOptions): BuildLayer {
+       let total = 0;
+       for (const slot of slots.values()) total += slot.elapsed;
+       const seconds = formatSeconds(total, 1);
+-      lastDoneText = buildStrings.complete(timelines.length, seconds);
++      const doneText = buildStrings.complete(timelines.length, seconds);
+       dock.setState('done');
+-      dock.setDone(lastDoneText);
++      dock.setDone(doneText);
+       armUi('collapse');
+       footer?.setSummary(seconds);
+     },
+diff --git a/src/scripts/palette-events.ts b/src/scripts/palette-events.ts
+new file mode 100644
+index 0000000..1a016ee
+--- /dev/null
++++ b/src/scripts/palette-events.ts
+@@ -0,0 +1 @@
++export const OPEN_PALETTE_EVENT = 'sp:open-palette';
+diff --git a/src/scripts/palette-match.ts b/src/scripts/palette-match.ts
+new file mode 100644
+index 0000000..1b40406
+--- /dev/null
++++ b/src/scripts/palette-match.ts
+@@ -0,0 +1,29 @@
++function wordStarts(label: string, query: string): boolean {
++  return label.split(/[\s:-]+/).some((word) => word.startsWith(query));
++}
++
++function isSubsequence(label: string, query: string): boolean {
++  let at = 0;
++  for (const char of label) {
++    if (char === query[at]) at += 1;
++    if (at === query.length) return true;
++  }
++  return query.length === 0;
++}
++
++export function rankCommands(
++  query: string,
++  labels: readonly string[],
++): number[] {
++  const q = query.trim().toLowerCase();
++  if (q === '') return labels.map((_, index) => index);
++  const ranked: { index: number; tier: number }[] = [];
++  labels.forEach((raw, index) => {
++    const label = raw.toLowerCase();
++    if (wordStarts(label, q)) ranked.push({ index, tier: 0 });
++    else if (label.includes(q)) ranked.push({ index, tier: 1 });
++    else if (isSubsequence(label, q)) ranked.push({ index, tier: 2 });
++  });
++  ranked.sort((a, b) => a.tier - b.tier || a.index - b.index);
++  return ranked.map((entry) => entry.index);
++}
+diff --git a/src/scripts/palette.ts b/src/scripts/palette.ts
+new file mode 100644
+index 0000000..764b00b
+--- /dev/null
++++ b/src/scripts/palette.ts
+@@ -0,0 +1,183 @@
++import { getControls } from '../runtime/api';
++import { strings } from '../strings';
++import { parseSpeed } from './build-mode';
++import { OPEN_PALETTE_EVENT } from './palette-events';
++import { rankCommands } from './palette-match';
++import { parseTheme } from './theme';
++import { setTheme } from './theme-toggle';
++
++const COUNT_DEBOUNCE_MS = 400;
++
++const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
++const input = document.querySelector<HTMLInputElement>('#palette-input');
++const listbox = document.querySelector<HTMLElement>('#palette-listbox');
++const empty = document.querySelector<HTMLElement>(
++  '#command-palette .sp-palette-empty',
++);
++const status = document.querySelector<HTMLElement>(
++  '#command-palette .sp-palette-status',
++);
++
++const options = listbox
++  ? Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"]'))
++  : [];
++const labels = options.map(
++  (option) => option.querySelector('.sp-palette-label')?.textContent ?? '',
++);
++
++let visible: HTMLElement[] = [];
++let activeIndex = -1;
++let countTimer: ReturnType<typeof setTimeout> | null = null;
++
++export function isPaletteOpen(): boolean {
++  return dialog?.open === true;
++}
++
++function setActive(index: number): void {
++  activeIndex = index;
++  options.forEach((option) => option.setAttribute('aria-selected', 'false'));
++  const active = visible[index];
++  if (!active || !input) {
++    input?.removeAttribute('aria-activedescendant');
++    return;
++  }
++  active.setAttribute('aria-selected', 'true');
++  input.setAttribute('aria-activedescendant', active.id);
++  active.scrollIntoView({ block: 'nearest' });
++}
++
++function render(query: string): void {
++  if (!listbox || !input || !empty) return;
++  const ranked = rankCommands(query, labels);
++  const keep = new Set(ranked);
++  options.forEach((option, index) => {
++    option.hidden = !keep.has(index);
++  });
++  visible = ranked.map((index) => options[index]);
++  visible.forEach((option) => listbox.append(option));
++  if (visible.length === 0) {
++    listbox.hidden = true;
++    empty.textContent = strings.palette.noResults(query.trim());
++    empty.hidden = false;
++    input.setAttribute('aria-expanded', 'false');
++    setActive(-1);
++  } else {
++    listbox.hidden = false;
++    empty.hidden = true;
++    input.setAttribute('aria-expanded', 'true');
++    setActive(0);
++  }
++}
++
++function scheduleCount(): void {
++  if (countTimer !== null) clearTimeout(countTimer);
++  countTimer = setTimeout(() => {
++    countTimer = null;
++    if (status) status.textContent = strings.palette.count(visible.length);
++  }, COUNT_DEBOUNCE_MS);
++}
++
++export function openPalette(): void {
++  if (!dialog || !input || dialog.open) return;
++  input.value = '';
++  if (status) status.textContent = '';
++  render('');
++  dialog.showModal();
++  input.setAttribute('aria-expanded', 'true');
++  input.focus();
++}
++
++export function togglePalette(): void {
++  if (!dialog) return;
++  if (dialog.open) dialog.close();
++  else openPalette();
++}
++
++function run(option: HTMLElement): void {
++  const action = option.dataset.action;
++  const value = option.dataset.value ?? '';
++  const href = option.dataset.href;
++  dialog?.close();
++  if (action === 'goto') {
++    if (document.activeElement instanceof HTMLElement)
++      document.activeElement.blur();
++    const link = document.querySelector<HTMLElement>(
++      '.sp-nav-links a[href$="#' + value + '"]',
++    );
++    if (link) link.click();
++    else location.assign('/#' + value);
++  } else if (action === 'project' || action === 'link') {
++    if (href) location.assign(href);
++  } else if (action === 'run-all') {
++    getControls()?.runAll();
++  } else if (action === 'replay') {
++    getControls()?.replay();
++  } else if (action === 'speed') {
++    getControls()?.setSpeed(parseSpeed(value));
++  } else if (action === 'theme') {
++    setTheme(parseTheme(value));
++  }
++}
++
++if (dialog && input && listbox) {
++  if (document.documentElement.dataset.platform === 'apple') {
++    document
++      .querySelectorAll<HTMLElement>('[data-palette-open]')
++      .forEach((button) => {
++        button.setAttribute(
++          'aria-label',
++          strings.palette.navButtonLabel(strings.palette.appleKeyLabel),
++        );
++        button.setAttribute('aria-keyshortcuts', 'Meta+K');
++      });
++  }
++
++  input.addEventListener('input', () => {
++    render(input.value);
++    scheduleCount();
++  });
++
++  input.addEventListener('keydown', (event) => {
++    if (event.isComposing) return;
++    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
++      event.preventDefault();
++      const count = visible.length;
++      if (count === 0) return;
++      const step = event.key === 'ArrowDown' ? 1 : -1;
++      setActive((activeIndex + step + count) % count);
++    } else if (event.key === 'Enter') {
++      const active = visible[activeIndex];
++      if (active) {
++        event.preventDefault();
++        run(active);
++      }
++    }
++  });
++
++  listbox.addEventListener('click', (event) => {
++    const target = event.target;
++    if (!(target instanceof Element)) return;
++    const option = target.closest<HTMLElement>('[role="option"]');
++    if (option) run(option);
++  });
++
++  dialog.addEventListener('click', (event) => {
++    if (event.target === dialog) dialog.close();
++  });
++
++  dialog.addEventListener('close', () => {
++    input.setAttribute('aria-expanded', 'false');
++    input.removeAttribute('aria-activedescendant');
++    if (countTimer !== null) {
++      clearTimeout(countTimer);
++      countTimer = null;
++    }
++  });
++
++  document.addEventListener(OPEN_PALETTE_EVENT, openPalette);
++  document.addEventListener('click', (event) => {
++    const target = event.target;
++    if (target instanceof Element && target.closest('[data-palette-open]'))
++      openPalette();
++  });
++}
+diff --git a/src/scripts/platform.ts b/src/scripts/platform.ts
+new file mode 100644
+index 0000000..0f1941e
+--- /dev/null
++++ b/src/scripts/platform.ts
+@@ -0,0 +1,3 @@
++export function isApplePlatform(platform: string | null | undefined): boolean {
++  return /mac|iphone|ipad|ipod/i.test(platform ?? '');
++}
+diff --git a/src/scripts/shortcut-keys.ts b/src/scripts/shortcut-keys.ts
+new file mode 100644
+index 0000000..ac0ae13
+--- /dev/null
++++ b/src/scripts/shortcut-keys.ts
+@@ -0,0 +1,29 @@
++export interface KeyLike {
++  key: string;
++  ctrlKey: boolean;
++  metaKey: boolean;
++  altKey: boolean;
++  shiftKey: boolean;
++  isComposing: boolean;
++}
++
++export function isPaletteShortcut(event: KeyLike): boolean {
++  return (
++    (event.key === 'k' || event.key === 'K') &&
++    (event.ctrlKey || event.metaKey) &&
++    !event.altKey &&
++    !event.shiftKey &&
++    !event.isComposing
++  );
++}
++
++export function isShortcutsKey(event: KeyLike, inTextField: boolean): boolean {
++  return (
++    event.key === '?' &&
++    !event.ctrlKey &&
++    !event.metaKey &&
++    !event.altKey &&
++    !event.isComposing &&
++    !inTextField
++  );
++}
+diff --git a/src/scripts/shortcuts.ts b/src/scripts/shortcuts.ts
+new file mode 100644
+index 0000000..549c6f8
+--- /dev/null
++++ b/src/scripts/shortcuts.ts
+@@ -0,0 +1,43 @@
++import { togglePalette } from './palette';
++import { isPaletteShortcut, isShortcutsKey } from './shortcut-keys';
++
++const palette = document.querySelector<HTMLDialogElement>('#command-palette');
++const shortcuts =
++  document.querySelector<HTMLDialogElement>('#shortcuts-dialog');
++
++function inTextField(target: EventTarget | null): boolean {
++  if (!(target instanceof HTMLElement)) return false;
++  // A field inside a dialog that just closed keeps focus until the browser's next focus fixup.
++  if (target.closest('dialog:not([open])')) return false;
++  return target.matches('input, textarea, select') || target.isContentEditable;
++}
++
++function anyDialogOpen(): boolean {
++  return palette?.open === true || shortcuts?.open === true;
++}
++
++// Bubble phase on purpose, and the native Esc is never prevented.
++document.addEventListener('keydown', (event) => {
++  if (event.isComposing) return;
++  if (isPaletteShortcut(event)) {
++    event.preventDefault();
++    if (shortcuts?.open) return;
++    togglePalette();
++  } else if (isShortcutsKey(event, inTextField(event.target))) {
++    if (anyDialogOpen()) return;
++    event.preventDefault();
++    shortcuts?.showModal();
++  } else if (event.key === 'Escape' && event.shiftKey && anyDialogOpen()) {
++    // The runtime's own capture-phase listener runs all.
++    palette?.close();
++    shortcuts?.close();
++  }
++});
++
++shortcuts
++  ?.querySelector('[data-shortcuts-close]')
++  ?.addEventListener('click', () => shortcuts.close());
++
++shortcuts?.addEventListener('click', (event) => {
++  if (event.target === shortcuts) shortcuts.close();
++});
+diff --git a/src/scripts/theme-toggle.ts b/src/scripts/theme-toggle.ts
+index e8ef7b2..d4c99b8 100644
+--- a/src/scripts/theme-toggle.ts
++++ b/src/scripts/theme-toggle.ts
+@@ -1,5 +1,6 @@
+ import {
+   THEME_STORAGE_KEY,
++  type Theme,
+   colorSchemeFor,
+   otherTheme,
+   parseTheme,
+@@ -17,17 +18,20 @@ function syncLabels(): void {
+   });
+ }
+ 
++export function setTheme(next: Theme): void {
++  root.dataset.theme = next;
++  root.style.colorScheme = colorSchemeFor(next);
++  try {
++    localStorage.setItem(THEME_STORAGE_KEY, next);
++  } catch {
++    // Storage may be blocked; the in-page theme still changes.
++  }
++  syncLabels();
++}
++
+ toggles.forEach((toggle) => {
+   toggle.addEventListener('click', () => {
+-    const next = otherTheme(parseTheme(root.dataset.theme));
+-    root.dataset.theme = next;
+-    root.style.colorScheme = colorSchemeFor(next);
+-    try {
+-      localStorage.setItem(THEME_STORAGE_KEY, next);
+-    } catch {
+-      // Storage may be blocked; the in-page theme still changes.
+-    }
+-    syncLabels();
++    setTheme(otherTheme(parseTheme(root.dataset.theme)));
+   });
+ });
+ 
+diff --git a/src/sections/palette-commands.ts b/src/sections/palette-commands.ts
+new file mode 100644
+index 0000000..fda7852
+--- /dev/null
++++ b/src/sections/palette-commands.ts
+@@ -0,0 +1,76 @@
++import { strings } from '../strings';
++
++export type PaletteAction =
++  'goto' | 'project' | 'run-all' | 'replay' | 'speed' | 'theme' | 'link';
++
++export interface PaletteCommand {
++  id: string;
++  label: string;
++  action: PaletteAction;
++  value: string;
++  href?: string;
++}
++
++export function buildCommands(input: {
++  home: boolean;
++  projects: readonly { slug: string; title: string }[];
++  links: { github: string; linkedin: string };
++}): PaletteCommand[] {
++  const c = strings.palette.commands;
++  const commands: PaletteCommand[] = [];
++  for (const link of strings.nav.links) {
++    commands.push({
++      id: `goto-${link.id}`,
++      label: c.goTo(link.label),
++      action: 'goto',
++      value: link.id,
++    });
++  }
++  for (const project of input.projects) {
++    commands.push({
++      id: `project-${project.slug}`,
++      label: c.openProject(project.title),
++      action: 'project',
++      value: project.slug,
++      href: `/projects/${project.slug}`,
++    });
++  }
++  if (input.home) {
++    commands.push(
++      { id: 'run-all', label: c.runAll, action: 'run-all', value: '' },
++      { id: 'replay', label: c.replay, action: 'replay', value: '' },
++      { id: 'speed-1', label: c.speed1, action: 'speed', value: '1' },
++      { id: 'speed-2', label: c.speed2, action: 'speed', value: '2' },
++      { id: 'speed-inf', label: c.speedInf, action: 'speed', value: 'inf' },
++    );
++  }
++  commands.push(
++    {
++      id: 'theme-midnight',
++      label: c.themeMidnight,
++      action: 'theme',
++      value: 'midnight',
++    },
++    {
++      id: 'theme-daylight',
++      label: c.themeDaylight,
++      action: 'theme',
++      value: 'daylight',
++    },
++    {
++      id: 'link-github',
++      label: c.openGitHub,
++      action: 'link',
++      value: 'github',
++      href: input.links.github,
++    },
++    {
++      id: 'link-linkedin',
++      label: c.openLinkedIn,
++      action: 'link',
++      value: 'linkedin',
++      href: input.links.linkedin,
++    },
++  );
++  return commands;
++}
+diff --git a/src/strings.ts b/src/strings.ts
+index a2f9038..7cdce22 100644
+--- a/src/strings.ts
++++ b/src/strings.ts
+@@ -60,6 +60,47 @@ export const strings = {
+     source: 'Source',
+     year: '2026',
+   },
++  palette: {
++    title: 'Command palette',
++    inputLabel: 'Search commands',
++    placeholder: 'Type a command or a name',
++    listLabel: 'Commands',
++    noResults: (query: string) => `No commands match "${query}"`,
++    count: (n: number) => (n === 1 ? '1 command' : `${n} commands`),
++    navButtonLabel: (key: string) => `Command palette (${key})`,
++    ctrlKeyLabel: 'Ctrl K',
++    appleKeyLabel: '⌘K',
++    commands: {
++      goTo: (label: string) => `Go to ${label}`,
++      openProject: (name: string) => `Open project: ${name}`,
++      runAll: 'Run all',
++      replay: 'Replay the build',
++      speed1: 'Speed: 1×',
++      speed2: 'Speed: 2×',
++      speedInf: 'Speed: instant',
++      themeMidnight: 'Theme: Midnight',
++      themeDaylight: 'Theme: Daylight',
++      openGitHub: 'Open GitHub',
++      openLinkedIn: 'Open LinkedIn',
++    },
++  },
++  shortcuts: {
++    title: 'Keyboard shortcuts',
++    close: 'Close',
++    kbd: {
++      skip: 'Esc',
++      runAll: 'Shift + Esc',
++      paletteCtrl: 'Ctrl + K',
++      paletteApple: '⌘ + K',
++      help: '?',
++    },
++    items: [
++      { id: 'skip', label: 'Skip the current section build' },
++      { id: 'runAll', label: 'Build every remaining section' },
++      { id: 'palette', label: 'Open the Command Palette' },
++      { id: 'help', label: 'Show this list' },
++    ],
++  },
+ } as const;
+ 
+ export const buildStrings = {
+@@ -69,7 +110,7 @@ export const buildStrings = {
+   replayLabel: 'Replay the build',
+   play: '▶ Play build',
+   playLabel: 'Play the build animation',
+-  expandLabel: 'Show build status',
++  paletteLabel: 'Open command palette',
+   groupLabel: 'Site build',
+   queued: (position: number, total: number) => `queued ${position}/${total}`,
+   footerBuilt: (seconds: string) => `Built live in ${seconds}s · `,
